@@ -1,0 +1,3822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technovation — The tech network that never stops.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- GSAP Core + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      /* Core Palette */
+      --tv-bg-concrete: #DDDCDA;
+      --tv-bg-concrete-alt: #E5E4E0;
+      --tv-accent-orange: #FF4D00;
+      --tv-ink-black: #0A0A0A;
+
+      /* Surfaces & Typography */
+      --tv-surface-card: #ECEBE7;
+      --tv-surface-light: #F2F1ED;
+      --tv-surface-muted: #D4D3CE;
+      --tv-text-body: #181818;
+      --tv-text-nav: #222222;
+
+      /* PCB / Microchip Hardware Bezel */
+      --tv-pcb-bezel: #1E1E1E;
+      --tv-pcb-bezel-dark: #181818;
+      --tv-pcb-bezel-charcoal: #1C1C1C;
+      --tv-pcb-screen: #121212;
+      --tv-pcb-badge: #101010;
+      --tv-pcb-badge-alt: #111111;
+      --tv-pcb-meta: #D8D7D2;
+
+      /* Grid & Hard Offset Shadows (0px blur) */
+      --tv-grid-line: rgba(10, 10, 10, 0.08);
+      --tv-shadow-black: 5px 5px 0px #0A0A0A;
+      --tv-shadow-orange: 8px 8px 0px #FF4D00;
+
+      /* Component Token Aliases */
+      --concrete: var(--tv-bg-concrete);
+      --surface: var(--tv-surface-card);
+      --surface-light: var(--tv-surface-light);
+      --surface-muted: var(--tv-surface-muted);
+      --surface-btn: #DCDAD5;
+      --ink: var(--tv-ink-black);
+      --ink-muted: var(--tv-text-body);
+      --accent: var(--tv-accent-orange);
+      --accent-dark: #D94100;
+      --pcb-dark: var(--tv-pcb-bezel-charcoal);
+      --pcb-inner: var(--tv-pcb-screen);
+      --border-w: 3px;
+      --shadow-black: var(--tv-shadow-black);
+      --shadow-orange: 6px 6px 0px var(--tv-accent-orange);
+      --shadow-pcb-orange: var(--tv-shadow-orange);
+      --font-display: 'Space Grotesk', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --font-condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+      --topbar-h: 80px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--concrete);
+      color: var(--ink);
+      /* GSAP controls scroll jumps cleanly without smooth-scroll conflict */
+      scroll-behavior: auto;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-mono);
+      background-color: var(--concrete);
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+      /* Matte concrete slab 1px structural grid (no dot pattern) */
+      background-image:
+        linear-gradient(to right, var(--tv-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--tv-grid-line) 1px, transparent 1px);
+      background-size: 210px 210px, 210px 210px;
+      background-position: -1px -1px, -1px -1px;
+    }
+
+    /* Raw matte concrete fine grain overlay (desaturated neutral grey) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* Broad weathered matte concrete shading (desaturated neutral grey) */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.095;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 40px);
+    }
+
+    /* =========================================================
+       PERSISTENT FIXED TOP NAVIGATION BAR
+       ========================================================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background-color: rgba(221, 220, 218, 0.94);
+      border-bottom: 2px solid rgba(10, 10, 10, 0.14);
+      will-change: transform, opacity;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: var(--topbar-h);
+      padding: 12px clamp(16px, 3vw, 40px);
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+    }
+
+    .nav-sep {
+      color: rgba(10, 10, 10, 0.45);
+      user-select: none;
+      padding: 0 4px;
+    }
+
+    .nav-link {
+      position: relative;
+      background: none;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--ink);
+      padding: 6px 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.1s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+    }
+
+    .nav-link.active {
+      font-weight: 700;
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: -3px;
+      height: 6px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q32 3 62 7 T118 5' stroke='%23FF4D00' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       BRUTALIST SWAP SHUTTER OVERLAY (FOR NAV CLICKS)
+       ========================================================= */
+    .swap-shutter {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+    }
+
+    .swap-shutter.active {
+      display: block;
+    }
+
+    .shutter-layer {
+      position: absolute;
+      inset: 0;
+      transform: translateY(100%);
+      will-change: transform;
+    }
+
+    .shutter-orange {
+      background: var(--accent);
+      border-top: 4px solid var(--ink);
+    }
+
+    .shutter-black {
+      background: var(--ink);
+      border-top: 4px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--surface-light);
+    }
+
+    .shutter-readout {
+      border: 3px solid var(--accent);
+      background: #141414;
+      box-shadow: 6px 6px 0px var(--accent);
+      padding: 18px 28px;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .shutter-tag {
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .shutter-dest {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: clamp(1.8rem, 6vw, 2.6rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    /* =========================================================
+       BRUTALIST BUTTONS & BADGES
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1;
+      padding: 13px 20px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ink);
+      background-color: var(--surface-btn);
+      box-shadow: var(--shadow-black);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-light);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-sm {
+      padding: 10px 15px;
+      font-size: 0.86rem;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .btn-sm:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .btn-orange {
+      background-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .btn-orange:hover {
+      background-color: #FF621F;
+    }
+
+    .btn-light {
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-muted {
+      background-color: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .btn-muted:hover {
+      background-color: #DFDED9;
+    }
+
+    .btn-filter {
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      background-color: var(--surface-muted);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .btn-filter.active {
+      background-color: var(--accent);
+    }
+
+    /* =========================================================
+       CONTINUOUS FULL-PAGE SECTIONS & PORTAL VIEWFINDER
+       ========================================================= */
+    .page-section {
+      position: relative;
+      min-height: 100vh;
+      padding: calc(var(--topbar-h) + 26px) 0 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-bottom: 2px dashed rgba(10, 10, 10, 0.14);
+      overflow: hidden;
+    }
+
+    .page-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .portal-focal {
+      position: relative;
+      display: inline-block;
+      z-index: 12;
+    }
+
+    /* 4K True-Vector Portal Zoom Overlay (animates pure font-size, zero transform:scale blur) */
+    .portal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+
+    .portal-overlay.active {
+      display: block;
+    }
+
+    .portal-stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: inline-block;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .portal-stage.italic {
+      font-style: italic;
+    }
+
+    .portal-word-core {
+      position: relative;
+      display: inline-block;
+    }
+
+    .portal-word-left {
+      position: absolute;
+      right: 100%;
+      top: 0;
+      white-space: pre;
+    }
+
+    .portal-word-right {
+      position: absolute;
+      left: 100%;
+      top: 0;
+      white-space: pre;
+    }
+
+    .portal-brush {
+      position: absolute;
+      bottom: -0.2em;
+      height: 0.24em;
+      left: var(--brush-left, -2.5em);
+      width: var(--brush-w, 5em);
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* =========================================================
+       TYPOGRAPHY & HEADLINES
+       ========================================================= */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+
+    .page-header-left {
+      max-width: 720px;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.35rem, 5.2vw, 4.75rem);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .view-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.15rem, 4.6vw, 4.25rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .subheadline {
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 1.1vw, 1.04rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-top: clamp(14px, 2vw, 22px);
+      max-width: 540px;
+    }
+
+    .accent-highlight {
+      position: relative;
+      display: inline-block;
+      color: var(--accent);
+      font-style: normal;
+      z-index: 1;
+    }
+
+    .accent-highlight.italic {
+      font-style: italic;
+    }
+
+    .brush-underline {
+      position: absolute;
+      left: -4px;
+      right: -6px;
+      bottom: -14px;
+      width: calc(100% + 10px);
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .card-title {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       CARDS & SURFACES
+       ========================================================= */
+    .brutal-card {
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-black);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      will-change: transform, opacity;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brutal-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+
+    .brutal-card.featured {
+      box-shadow: var(--shadow-orange);
+    }
+
+    .brutal-card.featured:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--accent);
+    }
+
+    /* =========================================================
+       HOME SECTION
+       ========================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.08fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 30px;
+    }
+
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 2px dashed rgba(10, 10, 10, 0.25);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-meta-item strong {
+      color: var(--ink);
+      background: var(--surface-light);
+      border: 2px solid var(--ink);
+      padding: 2px 6px;
+      margin-right: 6px;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 26px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .scroll-cue-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border: 1.5px solid var(--ink);
+    }
+
+    /* =========================================================
+       AMBIENT HARDWARE & PAGE-VIBE MICRO-ANIMATIONS
+       ========================================================= */
+    @keyframes pcbTraceFlow {
+      from { stroke-dashoffset: 110; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pcbTraceFlowRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 110; }
+    }
+    @keyframes ledBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.22; }
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+    @keyframes oscScroll {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes lidarSweep {
+      0% { opacity: 0.25; stroke-dashoffset: 24; }
+      50% { opacity: 0.95; }
+      100% { opacity: 0.25; stroke-dashoffset: 0; }
+    }
+    @keyframes icScan {
+      0% { transform: translateY(-100%); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(1100%); opacity: 0; }
+    }
+
+    .pcb-trace-pulse {
+      stroke-dasharray: 22 88;
+      animation: pcbTraceFlow 2.3s linear infinite;
+    }
+    .pcb-trace-pulse-rev {
+      stroke-dasharray: 18 92;
+      animation: pcbTraceFlowRev 2.8s linear infinite;
+    }
+    .pcb-led-blink {
+      animation: ledBlink 1.15s steps(2, end) infinite;
+    }
+    .pcb-led-fast {
+      animation: ledBlink 0.6s steps(2, end) infinite;
+    }
+    .osc-wave {
+      stroke-dasharray: 18 10;
+      animation: oscScroll 1.2s linear infinite;
+    }
+    .lidar-beam {
+      stroke-dasharray: 6 6;
+      animation: lidarSweep 1.6s ease-in-out infinite;
+    }
+    .mesh-packet {
+      stroke-dasharray: 10 42;
+      animation: pcbTraceFlow 1.5s linear infinite;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border: 1.5px solid var(--ink);
+      animation: livePulse 1.3s ease-in-out infinite;
+    }
+    .scroll-cue-dot {
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+    .ic-scanbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 14%;
+      background: linear-gradient(to bottom, transparent, rgba(255, 77, 0, 0.16), transparent);
+      border-bottom: 1.5px solid rgba(255, 77, 0, 0.45);
+      pointer-events: none;
+      z-index: 3;
+      animation: icScan 4.2s ease-in-out infinite;
+    }
+    .ic-led-dot {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border: 1px solid var(--ink);
+      z-index: 4;
+      animation: ledBlink 1.5s steps(2, end) infinite;
+    }
+
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: var(--surface-light);
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pcb-trace-pulse,
+      .pcb-trace-pulse-rev,
+      .pcb-led-blink,
+      .pcb-led-fast,
+      .osc-wave,
+      .lidar-beam,
+      .mesh-packet,
+      .live-dot,
+      .scroll-cue-dot,
+      .ic-scanbar,
+      .ic-led-dot {
+        animation: none !important;
+      }
+      .ic-scanbar {
+        display: none;
+      }
+    }
+
+    /* =========================================================
+       CIRCUIT FRAME COMPONENT (STEPPED PCB CHASSIS & IC)
+       ========================================================= */
+    .pcb-chassis {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 640 / 480;
+      will-change: transform, opacity;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pcb-chassis:hover {
+      transform: translate(-2px, -2px);
+    }
+
+    .pcb-board-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .pcb-screen {
+      position: absolute;
+      left: 8.8%;
+      right: 8.8%;
+      top: 13.6%;
+      bottom: 15.2%;
+      border: 3px solid var(--ink);
+      background-color: var(--pcb-inner);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .pcb-screen img.pcb-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%) contrast(130%) brightness(95%);
+    }
+
+    .pcb-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 14, 14, 0.92);
+      color: #F2F1ED;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pcb-screen .pcb-badge svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .pcb-screen > svg,
+    .pcb-screen > div:not(.pcb-badge) > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Variant 2: Symmetrical IC Microchip Frame (Network, Team, Legacy) */
+    .ic-frame-wrap {
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ic-frame {
+      position: relative;
+      width: 100%;
+      background: #3A3A3A;
+      border: 3px solid var(--ink);
+      padding: 10px;
+      box-shadow: inset 0 0 0 2px #666;
+    }
+
+    .ic-pins-x {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 11px;
+      background-image: repeating-linear-gradient(
+        to right,
+        var(--ink) 0px,
+        var(--ink) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+      pointer-events: none;
+    }
+    .ic-pins-x.top { top: -12px; }
+    .ic-pins-x.bottom { bottom: -12px; }
+
+    .ic-pins-y {
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      width: 11px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--ink) 0px,
+        var(--ink) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+      pointer-events: none;
+    }
+    .ic-pins-y.left { left: -12px; }
+    .ic-pins-y.right { right: -12px; }
+
+    .ic-screen {
+      border: 2.5px solid var(--ink);
+      background: #EAE9E4;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      position: relative;
+    }
+    .ic-screen.square {
+      aspect-ratio: 1 / 1;
+    }
+    .ic-screen svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =========================================================
+       SECTION LAYOUT GRIDS
+       ========================================================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-black);
+      padding: 18px 14px;
+      will-change: transform, opacity;
+    }
+
+    .stat-box.featured {
+      box-shadow: 5px 5px 0px var(--accent);
+      background: var(--surface-light);
+    }
+
+    .stat-num {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 2.5rem;
+      line-height: 0.95;
+      color: var(--ink);
+    }
+
+    .stat-box.featured .stat-num {
+      color: var(--accent);
+    }
+
+    .stat-label {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.3;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 26px;
+    }
+
+    .pillar-card {
+      padding: 18px 20px;
+    }
+
+    .pillar-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--ink);
+      color: var(--surface-light);
+      padding: 4px 8px;
+      margin-bottom: 12px;
+    }
+
+    .pillar-card p {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 310px;
+      will-change: transform, opacity;
+    }
+
+    .event-card.featured {
+      box-shadow: var(--shadow-orange);
+    }
+
+    .event-card-top {
+      position: relative;
+      height: 34px;
+      border-bottom: 2px solid var(--ink);
+      background: #E2E1DC;
+    }
+
+    .event-date-badge {
+      position: absolute;
+      top: 12px;
+      left: 22px;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      padding: 6px 14px;
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 1.45rem;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .event-card.featured .event-date-badge {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    .event-card-body {
+      padding: 34px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .event-location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-top: 12px;
+    }
+
+    .event-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .event-spots {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .project-card {
+      padding: 22px;
+      gap: 18px;
+    }
+
+    .project-card-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .project-desc {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      max-width: 460px;
+    }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .ic-card {
+      padding: 18px 20px 24px;
+      gap: 16px;
+    }
+
+    .ic-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 8px 0;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .ic-card-actions {
+      margin-top: 8px;
+    }
+
+    .four-col-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .team-card {
+      padding: 18px 16px 22px;
+      gap: 14px;
+    }
+
+    .team-card-body {
+      padding: 4px 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .archive-pill {
+      display: inline-block;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 12px 18px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================
+       MODALS & FORMS
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.72);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-light);
+      border: 4px solid var(--ink);
+      box-shadow: 9px 9px 0px var(--accent);
+      position: relative;
+    }
+
+    .modal-box.wide {
+      max-width: 740px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: var(--ink);
+      color: var(--surface-light);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .modal-header-title {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: var(--accent);
+      color: var(--ink);
+      border: 2px solid #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #FF6E30;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 0;
+      color: var(--ink);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      box-shadow: 4px 4px 0px var(--accent);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .directory-item {
+      border: 2.5px solid var(--ink);
+      background: var(--surface);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       TOAST NOTIFICATION & FOOTER
+       ========================================================= */
+    .toast-root {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: var(--surface-light);
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0px var(--accent);
+      padding: 13px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      max-width: 380px;
+    }
+
+    .site-footer {
+      border-top: 3px solid var(--ink);
+      background: var(--surface);
+      padding: 24px 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bio-modal-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS (TABLET, MOBILE, LARGE DESKTOP)
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .four-col-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .three-col-grid,
+      .events-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero-grid,
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .page-section {
+        min-height: auto;
+        padding: calc(var(--topbar-h) + 30px) 0 54px;
+      }
+      #section-home {
+        min-height: 100svh;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        padding: 10px 20px;
+        gap: 12px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .nav-links {
+        display: none;
+        width: 100%;
+        order: 4;
+        padding: 12px 0 6px;
+        border-top: 2px solid var(--ink);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .nav-links.open {
+        display: flex;
+      }
+      .nav-sep {
+        display: none;
+      }
+      .hero-grid > div:first-child,
+      .about-grid > div:first-child {
+        text-align: center;
+      }
+      .subheadline {
+        margin-inline: auto;
+      }
+      .hero-cta-row,
+      .hero-meta-strip,
+      .scroll-cue,
+      .filter-bar {
+        justify-content: center;
+      }
+      .page-header {
+        justify-content: center;
+        text-align: center;
+      }
+      .page-header-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .projects-grid,
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .three-col-grid,
+      .events-grid,
+      .four-col-grid,
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .stat-num {
+        font-size: 1.9rem;
+      }
+      .stat-label {
+        font-size: 0.66rem;
+      }
+      .nav-actions {
+        gap: 8px;
+      }
+      .nav-actions .btn {
+        padding: 8px 11px;
+        font-size: 0.76rem;
+      }
+      .btn-filter {
+        padding: 8px 11px;
+        font-size: 0.76rem;
+      }
+      .modal-body {
+        padding: 18px;
+      }
+      .bio-modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .bio-modal-grid > div:first-child {
+        max-width: 180px;
+      }
+      .toast-root {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+      .toast {
+        max-width: none;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 540px) {
+      :root {
+        --topbar-h: 104px;
+      }
+      .brand svg {
+        width: 26px;
+        height: 26px;
+      }
+      .brand-wordmark {
+        font-size: 1.45rem;
+      }
+      .mobile-menu-btn {
+        padding: 7px 10px;
+        font-size: 0.78rem;
+      }
+      .nav-actions {
+        width: 100%;
+        order: 3;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .nav-actions .btn {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 0.76rem;
+      }
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+      .hero-cta-row {
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .hero-cta-row .btn {
+        flex: 1 1 100%;
+      }
+      .hero-meta-strip {
+        gap: 10px;
+        margin-top: 22px;
+        font-size: 0.74rem;
+      }
+      .pcb-badge {
+        top: 6px;
+        left: 6px;
+        padding: 3px 8px;
+        font-size: 0.64rem;
+      }
+      .ic-frame-wrap {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global SVG Halftone & Pattern Defs -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <pattern id="halftone-dots-sm" width="6" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.25" fill="#0A0A0A" opacity="0.28" />
+      </pattern>
+      <pattern id="halftone-dots-md" width="8" height="8" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r="1.8" fill="#0A0A0A" opacity="0.35" />
+      </pattern>
+      <pattern id="halftone-dots-light" width="6" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.1" fill="#FFFFFF" opacity="0.22" />
+      </pattern>
+      <pattern id="dither-grid" width="4" height="4" patternUnits="userSpaceOnUse">
+        <rect x="0" y="0" width="2" height="2" fill="#0A0A0A" opacity="0.22" />
+        <rect x="2" y="2" width="2" height="2" fill="#0A0A0A" opacity="0.22" />
+      </pattern>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- Persistent Fixed Top Navigation Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#home" class="brand" data-nav="home" aria-label="Technovation Home">
+          <!-- Pixelated/Stepped T Mark (32x32 crispEdges) -->
+          <svg width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="5" fill="#0A0A0A" />
+            <rect x="5" y="7" width="22" height="3" fill="#0A0A0A" />
+            <rect x="12" y="10" width="8" height="17" fill="#0A0A0A" />
+            <rect x="10" y="27" width="12" height="3" fill="#0A0A0A" />
+            <!-- Stepped/pixelated notches on top bar and base -->
+            <rect x="6" y="3" width="3" height="2" fill="#E3E2DE" />
+            <rect x="23" y="3" width="3" height="2" fill="#E3E2DE" />
+            <rect x="14" y="15" width="3" height="2" fill="#E3E2DE" />
+            <rect x="10" y="27" width="2" height="1" fill="#E3E2DE" />
+            <rect x="20" y="27" width="2" height="1" fill="#E3E2DE" />
+          </svg>
+          <span class="brand-wordmark">Technovation</span>
+        </a>
+
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="main-nav">
+          [ MENU ]
+        </button>
+
+        <nav class="nav-links" id="main-nav" aria-label="Primary Navigation">
+          <button class="nav-link" data-nav="about">About</button>
+          <span class="nav-sep">|</span>
+          <button class="nav-link" data-nav="events">Events</button>
+          <span class="nav-sep">|</span>
+          <button class="nav-link" data-nav="projects">Projects</button>
+          <span class="nav-sep">|</span>
+          <button class="nav-link" data-nav="network">Network</button>
+          <span class="nav-sep">|</span>
+          <button class="nav-link" data-nav="team">Team</button>
+          <span class="nav-sep">|</span>
+          <button class="nav-link" data-nav="legacy">Legacy</button>
+        </nav>
+
+        <div class="nav-actions" id="nav-auth-actions">
+          <button class="btn btn-sm btn-light" id="btn-member-login">Member Login</button>
+          <button class="btn btn-sm btn-orange" id="btn-join-club">Join Club</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Continuous Full-Page Sections Mount -->
+    <main id="sections-root"></main>
+
+    <!-- Persistent Brutalist Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>TECHNOVATION_OS // BUILD 2026.4</strong> &mdash; EST. 2018 &bull; MAIN ENGINEERING HALL &amp; TECH HUB LAB 3
+        </div>
+        <div class="tag-row">
+          <span>[OPEN SOURCE]</span>
+          <span>[STUDENT LED]</span>
+          <span>[NO FLUFF]</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 4K True-Vector Portal Zoom Overlay -->
+  <div class="portal-overlay" id="portal-overlay" aria-hidden="true">
+    <div class="portal-stage" id="portal-stage">
+      <span class="portal-word-left" id="portal-word-left"></span><span class="portal-word-core" id="portal-word-core"></span><span class="portal-word-right" id="portal-word-right"></span>
+    </div>
+  </div>
+
+  <!-- Brutalist Nav-Click Swap Shutter Overlay -->
+  <div class="swap-shutter" id="swap-shutter" aria-hidden="true">
+    <div class="shutter-layer shutter-orange" id="shutter-orange"></div>
+    <div class="shutter-layer shutter-black" id="shutter-black">
+      <div class="shutter-readout">
+        <div class="shutter-tag" id="shutter-tag">ROUTING // JUMP_VECTOR</div>
+        <div class="shutter-dest" id="shutter-dest">ABOUT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title" id="modal-title">MODAL</div>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close modal">[ X ]</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+      }
+
+      /* =========================================================
+         STATE & DATA STORE
+         ========================================================= */
+      const state = {
+        activeSection: "home",
+        eventFilter: "ALL",
+        rsvpedEventIds: new Set(),
+        memberUser: null,
+        isSwapping: false,
+        events: [
+          {
+            id: "evt-1",
+            date: "OCT 24",
+            category: "HACKATHONS",
+            title: "48-HR CAMPUS HACKATHON",
+            location: "Main Engineering Hall",
+            spots: "142 / 180 REGISTERED",
+            featured: true,
+            summary:
+              "Zero-sleep weekend hardware & software build sprint. Hardware kits, GPU credits, midnight espresso, and $5k in prototyping micro-grants."
+          },
+          {
+            id: "evt-2",
+            date: "NOV 02",
+            category: "WORKSHOPS",
+            title: "FULL-STACK & AI WORKSHOP",
+            location: "Tech Hub Lab 3",
+            spots: "48 / 60 REGISTERED",
+            featured: false,
+            summary:
+              "Hands-on build session covering local LLM tool-calling, streaming WebSockets, Rust/TypeScript edge workers, and production deployment."
+          },
+          {
+            id: "evt-3",
+            date: "NOV 15",
+            category: "HACKATHONS",
+            title: "FOUNDER DEMO NIGHT",
+            location: "Auditorium B",
+            spots: "94 / 120 REGISTERED",
+            featured: false,
+            summary:
+              "Live 4-minute product demos from 10 student teams—no pitch decks allowed, only working code and hardware prototypes in front of alumni founders."
+          }
+        ],
+        projects: [
+          {
+            id: "proj-1",
+            title: "CAMPUS ROVER V2",
+            tags: ["HARDWARE", "ROS", "C++"],
+            badge: "Autonomous robot rover",
+            featured: true,
+            scene: "rover",
+            repo: "github.com/technovation-club/campus-rover-v2",
+            stack: "ROS2 Humble, C++20, STM32 Firmware, 2D LiDAR SLAM, Custom 4-Layer PCB",
+            team: "Sarah Jindal, Alex Chen, +4 Hardware Lab Builders",
+            description:
+              "Six-wheel autonomous delivery & mapping rover navigating quad walkways with real-time LiDAR SLAM and solar telemetry."
+          },
+          {
+            id: "proj-2",
+            title: "MESHNET CAMPUS",
+            tags: ["WEB3", "REACT", "RUST"],
+            badge: "Decentralized Campus Network Map",
+            featured: false,
+            scene: "meshnet",
+            repo: "github.com/technovation-club/meshnet-campus",
+            stack: "Rust libp2p, LoRaWAN Nodes, React + Canvas Topology Engine",
+            team: "Priya Rao, Marcus Vance, +3 Systems Members",
+            description:
+              "Peer-to-peer LoRa & Wi-Fi mesh relay network across 14 dorms and labs for resilient offline messaging and telemetry."
+          }
+        ],
+        alumni: [
+          { name: "Elena Rostova '21", role: "Staff Systems Eng @ Modal", focus: "Distributed GPU Scheduling", tags: ["RUST", "K8S"] },
+          { name: "Devon K. '20", role: "Hardware Lead @ Shield AI", focus: "Embedded Autonomy & PCB", tags: ["C++", "PCB"] },
+          { name: "Ananya Verma '22", role: "Co-Founder @ VerveDB", focus: "Vector Storage Engines", tags: ["GO", "INFRA"] },
+          { name: "Liam O'Connor '19", role: "Principal Architect @ Vercel", focus: "Edge Compilers & Tooling", tags: ["TS", "WASM"] }
+        ],
+        mentors: [
+          { name: "Alex Chen", topic: "Systems Architecture & Kernel Tooling", slot: "THU 18:00 — LAB 3" },
+          { name: "Sarah Jindal", topic: "KiCad PCB Layout & ROS2 Robotics", slot: "TUE 17:30 — HW BENCH" },
+          { name: "Priya Rao", topic: "Applied AI Evals & Rust Backends", slot: "WED 19:00 — VIRTUAL / LAB" }
+        ],
+        partners: [
+          { org: "Campus Robotics Institute", offer: "24/7 CNC, 3D Print & LiDAR Loaner Bench", tag: "[LAB ACCESS]" },
+          { org: "Founders Seed Collective", offer: "$2,500 Micro-Grants for Student MVPs", tag: "[GRANTS]" },
+          { org: "CloudInfra Labs", offer: "100x Bare-Metal GPU Hours per Hackathon Team", tag: "[COMPUTE]" }
+        ],
+        team: [
+          {
+            id: "m-alex",
+            name: "ALEX CHEN",
+            tags: ["PRESIDENT", "CS"],
+            featured: true,
+            portrait: "alex",
+            year: "CLASS OF 2026",
+            handle: "@alexchen_sys",
+            bio: "Senior CS major obsessed with distributed consensus, mechanical keyboards, and shipping club infrastructure. Previously systems intern working on low-latency telemetry pipelines."
+          },
+          {
+            id: "m-sarah",
+            name: "SARAH JINDAL",
+            tags: ["VICE PRES", "ECE"],
+            featured: false,
+            portrait: "sarah",
+            year: "CLASS OF 2026",
+            handle: "@sjindal_hw",
+            bio: "Electrical & Computer Engineering lead running the Hardware & Dev Lab. Designs custom 4-layer motor controller PCBs and mentors first-year rover builders."
+          },
+          {
+            id: "m-marcus",
+            name: "MARCUS VANCE",
+            tags: ["EVENTS LEAD", "DATA"],
+            featured: false,
+            portrait: "marcus",
+            year: "CLASS OF 2027",
+            handle: "@mvance_data",
+            bio: "Data Science & Economics double major orchestrating our 48-hour campus hackathons, sponsor relations, and Founder Demo Nights for 500+ builders."
+          },
+          {
+            id: "m-priya",
+            name: "PRIYA RAO",
+            tags: ["PROJECTS LEAD", "AI"],
+            featured: false,
+            portrait: "priya",
+            year: "CLASS OF 2027",
+            handle: "@priyarao_ai",
+            bio: "AI & Systems researcher coordinating Technovation's 8 active semester build squads, open-source code reviews, and MeshNet Rust tooling."
+          }
+        ],
+        legacy: [
+          {
+            id: "leg-2018",
+            tags: ["2018", "FOUNDERS"],
+            title: "THE GENESIS COHORT",
+            cta: "Read Story →",
+            featured: true,
+            scene: "genesis",
+            subtitle: "8 students, 1 basement whiteboard, 1 salvaged server rack.",
+            content:
+              "Technovation started in October 2018 when eight engineering undergrads wired up an abandoned basement storage room in Engineering Hall with a donated Cisco switch and a single Prusa i3 printer. Our first 24-hour sprint had 22 attendees and 6 working prototypes."
+          },
+          {
+            id: "leg-2021",
+            tags: ["2021", "MILESTONE"],
+            title: "1,000+ ALUMNI NETWORK",
+            cta: "View Wall ↗",
+            featured: false,
+            scene: "alumni_wall",
+            subtitle: "Crossing 1,000 builders shipped into industry & startups.",
+            content:
+              "By 2021, Technovation alumni spanned 140+ engineering organizations, Y Combinator cohorts, robotics labs, and open-source foundations—creating a direct 1:1 referral and mentorship pipeline back to current students."
+          },
+          {
+            id: "leg-2024-presidents",
+            tags: ["2024", "HALL OF FAME"],
+            title: "PRESIDENTS",
+            cta: "View Wall ↗",
+            featured: false,
+            scene: "presidents_stage",
+            subtitle: "Keynotes, technical town halls, and annual leadership handoffs.",
+            content:
+              "Each spring, incoming and outgoing Technovation presidents present the annual State of the Lab address in Auditorium B—reviewing open-source releases, hardware grants, and hackathon milestones."
+          },
+          {
+            id: "leg-2024",
+            tags: ["2024", "HALL OF FAME"],
+            title: "PAST PRESIDENTS",
+            cta: "Explore ↗",
+            featured: false,
+            scene: "presidents",
+            subtitle: "The stewards who scaled the lab from 2018 to 2026.",
+            content:
+              "2018–19: Maya Lin • 2019–20: Devon K. • 2020–21: Elena Rostova • 2021–22: Tariq Mansour • 2022–23: Ananya Verma • 2023–24: Jordan Park • 2024–25: Samira Patel • 2025–26: Alex Chen."
+          }
+        ]
+      };
+
+      /* =========================================================
+         SVG HELPERS & REUSABLE <CircuitFrame> COMPONENTS
+         ========================================================= */
+      function brushUnderlineSVG(wide) {
+        return `
+          <svg class="brush-underline" viewBox="0 0 ${wide ? 320 : 200} 18" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 10 Q ${wide ? 90 : 50} 4, ${wide ? 170 : 105} 9 T ${wide ? 316 : 196} 7"
+              stroke="#FF4D00" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+            <path d="M8 14 Q ${wide ? 110 : 65} 10, ${wide ? 210 : 130} 13 T ${wide ? 305 : 188} 11"
+              stroke="#FF4D00" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.88"/>
+          </svg>
+        `;
+      }
+
+      function renderPCBFrame({ badge, innerSVG, photoUrl = "", photoAlt = "", featured = false, labelRight = "CORE_02", extraClass = "" }) {
+        const mediaContent = photoUrl
+          ? `
+            <img
+              class="pcb-photo"
+              src="${photoUrl}"
+              alt="${photoAlt}"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+            />
+            <div style="display:none;width:100%;height:100%;">${innerSVG}</div>
+          `
+          : innerSVG;
+
+        // Stepped industrial PCB silhouette path (viewBox 0 0 640 480)
+        const boardPath = "M 42 18 L 166 18 L 176 28 L 236 28 L 246 18 L 368 18 L 378 28 L 444 28 L 454 18 L 598 18 L 622 42 L 622 142 L 614 150 L 614 334 L 622 342 L 622 438 L 598 462 L 456 462 L 446 452 L 368 452 L 358 462 L 244 462 L 234 452 L 174 452 L 164 462 L 42 462 L 18 438 L 18 342 L 26 334 L 26 150 L 18 142 L 18 42 Z";
+        const shadowColor = featured ? "#FF4D00" : "#0A0A0A";
+        const pinAccent = featured ? "#FF4D00" : "#0A0A0A";
+
+        // Generate crisp IC edge pin ticks
+        const hPins = (xStart, count, step, y, color) => {
+          let s = "";
+          for (let i = 0; i < count; i++) {
+            s += `<rect x="${xStart + i * step}" y="${y}" width="4" height="10" fill="${color}" stroke="#0A0A0A" stroke-width="1"/>`;
+          }
+          return s;
+        };
+        const vPins = (yStart, count, step, x, color) => {
+          let s = "";
+          for (let i = 0; i < count; i++) {
+            s += `<rect x="${x}" y="${yStart + i * step}" width="10" height="4" fill="${color}" stroke="#0A0A0A" stroke-width="1"/>`;
+          }
+          return s;
+        };
+
+        return `
+          <div class="pcb-chassis ${extraClass}">
+            <svg class="pcb-board-svg" viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Stepped Hard Offset Shadow -->
+              <path d="${boardPath}" transform="translate(8, 8)" fill="${shadowColor}" />
+
+              <!-- Outer Edge IC Pin Banks -->
+              ${hPins(72, 7, 8, 8, "#0A0A0A")}
+              ${hPins(180, 9, 6, 18, "#0A0A0A")}
+              ${hPins(274, 8, 8, 8, "#0A0A0A")}
+              ${hPins(508, 6, 8, 8, "#0A0A0A")}
+
+              ${vPins(78, 7, 8, 8, "#0A0A0A")}
+              ${vPins(178, 7, 7, 16, "#0A0A0A")}
+              ${vPins(266, 7, 7, 16, "#0A0A0A")}
+              ${vPins(358, 7, 8, 8, "#0A0A0A")}
+
+              ${vPins(78, 7, 8, 622, pinAccent)}
+              ${vPins(178, 7, 7, 614, pinAccent)}
+              ${vPins(266, 7, 7, 614, pinAccent)}
+              ${vPins(358, 7, 8, 622, pinAccent)}
+
+              ${hPins(72, 7, 8, 462, pinAccent)}
+              ${hPins(180, 8, 6, 452, pinAccent)}
+              ${hPins(274, 8, 8, 462, pinAccent)}
+              ${hPins(484, 8, 8, 462, pinAccent)}
+
+              <!-- Main Stepped PCB Chassis -->
+              <path d="${boardPath}" fill="#262626" stroke="#0A0A0A" stroke-width="3.5" />
+
+              <!-- Recessed Dark PCB Inner Bezel -->
+              <path d="M 52 30 L 588 30 L 606 48 L 606 432 L 588 450 L 52 450 L 34 432 L 34 48 Z"
+                fill="#1D1D1D" stroke="#0A0A0A" stroke-width="2" />
+
+              <!-- Corner Orange / Steel Mechanical Accents -->
+              <path d="M 18 84 L 18 42 L 42 18 L 84 18 L 84 26 L 46 26 L 26 46 L 26 84 Z" fill="#FF4D00" stroke="#0A0A0A" stroke-width="1.5"/>
+              <path d="M 18 396 L 18 438 L 42 462 L 84 462 L 84 454 L 46 454 L 26 434 L 26 396 Z" fill="#FF4D00" stroke="#0A0A0A" stroke-width="1.5"/>
+
+              <!-- PCB Copper & Grey Circuit Traces + Live Signal Pulses -->
+              <polyline points="42,96 42,162 52,172 52,240" fill="none" stroke="#525252" stroke-width="2"/>
+              <polyline points="42,96 42,162 52,172 52,240" fill="none" stroke="#FF4D00" stroke-width="2.2" class="pcb-trace-pulse"/>
+              <polyline points="42,272 42,350 52,360 52,404" fill="none" stroke="#525252" stroke-width="2"/>
+              <polyline points="42,272 42,350 52,360 52,404" fill="none" stroke="#FF4D00" stroke-width="2.2" class="pcb-trace-pulse-rev"/>
+              <polyline points="598,96 598,195 588,205 588,295" fill="none" stroke="#525252" stroke-width="2"/>
+              <polyline points="598,96 598,195 588,205 588,295" fill="none" stroke="#FF4D00" stroke-width="2.2" class="pcb-trace-pulse"/>
+              <polyline points="598,325 598,390 584,404" fill="none" stroke="#FF4D00" stroke-width="1.8"/>
+              <polyline points="598,325 598,390 584,404" fill="none" stroke="#FFFFFF" stroke-width="2" class="pcb-trace-pulse-rev"/>
+              <polyline points="118,432 232,432 242,422 330,422" fill="none" stroke="#525252" stroke-width="2"/>
+              <polyline points="118,432 232,432 242,422 330,422" fill="none" stroke="#FF4D00" stroke-width="2.2" class="pcb-trace-pulse"/>
+              <polyline points="392,432 480,432 496,416" fill="none" stroke="#FF4D00" stroke-width="1.8"/>
+              <polyline points="392,432 480,432 496,416" fill="none" stroke="#FFFFFF" stroke-width="2" class="pcb-trace-pulse-rev"/>
+
+              <!-- Mounting Screws / Vias -->
+              <circle cx="44" cy="44" r="4" fill="#101010" stroke="#777" stroke-width="1.4"/>
+              <circle cx="596" cy="44" r="4" fill="#101010" stroke="#777" stroke-width="1.4"/>
+              <circle cx="44" cy="436" r="4" fill="#101010" stroke="#777" stroke-width="1.4"/>
+              <circle cx="54" cy="256" r="3" fill="#FF4D00" stroke="#0A0A0A" stroke-width="1" class="pcb-led-blink"/>
+              <circle cx="588" cy="312" r="3" fill="#FF4D00" stroke="#0A0A0A" stroke-width="1" class="pcb-led-fast"/>
+
+              <!-- Top Header Hardware: RJ45 Ethernet Jack + Live Link LEDs + Silkscreen -->
+              <rect x="404" y="34" width="28" height="22" fill="#0F0F0F" stroke="#7A7A7A" stroke-width="1.5"/>
+              <rect x="410" y="39" width="16" height="12" fill="#2A2A2A"/>
+              <rect x="406" y="36" width="3" height="3" fill="#FF4D00" class="pcb-led-fast"/>
+              <rect x="427" y="36" width="3" height="3" fill="#EAEAEA" class="pcb-led-blink"/>
+              <line x1="414" y1="39" x2="414" y2="45" stroke="#888" stroke-width="1.5"/>
+              <line x1="418" y1="39" x2="418" y2="45" stroke="#888" stroke-width="1.5"/>
+              <line x1="422" y1="39" x2="422" y2="45" stroke="#888" stroke-width="1.5"/>
+
+              <text x="442" y="49" fill="#D8D7D2" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ETH01</text>
+              <rect x="484" y="36" width="38" height="16" fill="#111" stroke="#777" stroke-width="1.2"/>
+              <text x="489" y="48" fill="#EAEAEA" font-family="JetBrains Mono, monospace" font-size="10">[D89]</text>
+              <text x="486" y="61" fill="#8E8E8E" font-family="JetBrains Mono, monospace" font-size="7.5">${labelRight}</text>
+
+              <!-- Top-Right QFP Microchip -->
+              <rect x="546" y="34" width="22" height="22" fill="#101010" stroke="#888" stroke-width="1.4"/>
+              <rect x="551" y="39" width="12" height="12" fill="#1E1E1E" stroke="#666" stroke-width="1"/>
+              <line x1="551" y1="31" x2="551" y2="34" stroke="#888" stroke-width="1.5"/>
+              <line x1="557" y1="31" x2="557" y2="34" stroke="#888" stroke-width="1.5"/>
+              <line x1="563" y1="31" x2="563" y2="34" stroke="#888" stroke-width="1.5"/>
+              <line x1="551" y1="56" x2="551" y2="59" stroke="#888" stroke-width="1.5"/>
+              <line x1="557" y1="56" x2="557" y2="59" stroke="#888" stroke-width="1.5"/>
+              <line x1="563" y1="56" x2="563" y2="59" stroke="#888" stroke-width="1.5"/>
+
+              <!-- Bottom Bezel Chamfered Silkscreen Pills -->
+              <polygon points="104,422 152,422 158,428 158,438 152,444 104,444 98,438 98,428" fill="#111" stroke="#777" stroke-width="1.3"/>
+              <text x="111" y="437" fill="#E5E4E0" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">ETH01</text>
+
+              <polygon points="318,422 356,422 362,428 362,438 356,444 318,444 312,438 312,428" fill="#111" stroke="#777" stroke-width="1.3"/>
+              <text x="326" y="437" fill="#E5E4E0" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">D89</text>
+
+              <polygon points="376,422 436,422 442,428 442,438 436,444 376,444 370,438 370,428" fill="#111" stroke="#777" stroke-width="1.3"/>
+              <text x="382" y="437" fill="#E5E4E0" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${labelRight}</text>
+
+              <!-- Bottom-Right Large QFP Microchip + Heartbeat Core -->
+              <rect x="546" y="416" width="28" height="28" fill="#101010" stroke="#888" stroke-width="1.5"/>
+              <rect x="553" y="423" width="14" height="14" fill="#1E1E1E" stroke="#666" stroke-width="1"/>
+              <rect x="557" y="427" width="6" height="6" fill="#FF4D00" class="pcb-led-blink"/>
+              <line x1="552" y1="412" x2="552" y2="416" stroke="#888" stroke-width="1.6"/>
+              <line x1="560" y1="412" x2="560" y2="416" stroke="#888" stroke-width="1.6"/>
+              <line x1="568" y1="412" x2="568" y2="416" stroke="#888" stroke-width="1.6"/>
+              <line x1="552" y1="444" x2="552" y2="448" stroke="#888" stroke-width="1.6"/>
+              <line x1="560" y1="444" x2="560" y2="448" stroke="#888" stroke-width="1.6"/>
+              <line x1="568" y1="444" x2="568" y2="448" stroke="#888" stroke-width="1.6"/>
+              <line x1="542" y1="422" x2="546" y2="422" stroke="#888" stroke-width="1.6"/>
+              <line x1="542" y1="430" x2="546" y2="430" stroke="#888" stroke-width="1.6"/>
+              <line x1="542" y1="438" x2="546" y2="438" stroke="#888" stroke-width="1.6"/>
+              <line x1="574" y1="422" x2="578" y2="422" stroke="#888" stroke-width="1.6"/>
+              <line x1="574" y1="430" x2="578" y2="430" stroke="#888" stroke-width="1.6"/>
+              <line x1="574" y1="438" x2="578" y2="438" stroke="#888" stroke-width="1.6"/>
+            </svg>
+
+            <div class="pcb-screen">
+              ${
+                badge
+                  ? `<div class="pcb-badge">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="#F2F1ED" aria-hidden="true">
+                        <path d="M8 1C5.2 1 3 3.2 3 6c0 3.7 5 9 5 9s5-5.3 5-9c0-2.8-2.2-5-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
+                      </svg>
+                      <span>${badge}</span>
+                    </div>`
+                  : ""
+              }
+              ${mediaContent}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderICFrame({ innerSVG, square = false }) {
+        return `
+          <div class="ic-frame-wrap">
+            <div class="ic-frame">
+              <div class="ic-pins-x top"></div>
+              <div class="ic-pins-x bottom"></div>
+              <div class="ic-pins-y left"></div>
+              <div class="ic-pins-y right"></div>
+              <div class="ic-screen ${square ? "square" : ""}">
+                <div class="ic-scanbar" aria-hidden="true"></div>
+                <span class="ic-led-dot" aria-hidden="true"></span>
+                ${innerSVG}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =========================================================
+         HALFTONE / HIGH-CONTRAST B&W SCENE GENERATORS
+         ========================================================= */
+      function sceneHackathonHub() {
+        return `
+          <svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Halftone black and white hackathon collaboration scene">
+            <rect width="640" height="420" fill="#EDEDEA"/>
+            <rect width="640" height="420" fill="url(#halftone-dots-sm)"/>
+            <rect x="340" y="24" width="270" height="145" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+            <line x1="360" y1="54" x2="540" y2="54" stroke="#0A0A0A" stroke-width="3" stroke-dasharray="10 6"/>
+            <rect x="365" y="72" width="90" height="55" fill="url(#halftone-dots-md)" stroke="#0A0A0A" stroke-width="2.5"/>
+            <polyline points="475,120 505,82 535,105 585,62" fill="none" stroke="#0A0A0A" stroke-width="3.5"/>
+            <circle cx="515" cy="195" r="22" fill="#181818"/>
+            <path d="M475 280 C475 230 555 230 555 280 Z" fill="#222"/>
+            <circle cx="290" cy="160" r="24" fill="#181818"/>
+            <path d="M242 255 C242 195 338 195 338 255 Z" fill="#1A1A1A"/>
+            <polygon points="10,330 630,225 630,420 10,420" fill="#D5D4D0" stroke="#0A0A0A" stroke-width="4"/>
+            <polygon points="10,330 630,225 630,420 10,420" fill="url(#halftone-dots-md)"/>
+            <path d="M22 420 C22 280 185 280 185 420 Z" fill="#0A0A0A"/>
+            <circle cx="105" cy="235" r="36" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="4"/>
+            <path d="M68 228 C68 188 144 188 144 232 C130 212 85 212 68 228 Z" fill="#0A0A0A"/>
+            <rect x="78" y="226" width="22" height="14" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+            <rect x="108" y="226" width="22" height="14" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+            <line x1="100" y1="232" x2="108" y2="232" stroke="#0A0A0A" stroke-width="3"/>
+            <path d="M120 140 C155 100 220 120 225 185 L270 230 L225 255 L145 200 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+            <circle cx="176" cy="122" r="28" fill="#0A0A0A"/>
+            <polygon points="125,380 265,335 310,365 170,415" fill="#181818" stroke="#0A0A0A" stroke-width="3"/>
+            <polygon points="225,250 340,225 320,335 205,360" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+            <polygon points="365,245 485,220 465,335 345,365" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+            <polygon points="355,365 480,330 535,360 405,398" fill="#181818" stroke="#0A0A0A" stroke-width="3"/>
+            <path d="M485 420 C485 270 635 270 635 420 Z" fill="#0A0A0A"/>
+            <circle cx="562" cy="235" r="34" fill="#D8D7D2" stroke="#0A0A0A" stroke-width="4"/>
+            <rect width="640" height="420" fill="url(#dither-grid)" opacity="0.55"/>
+          </svg>
+        `;
+      }
+
+      function sceneHardwareLab() {
+        return `
+          <svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Halftone hardware and development lab workbench">
+            <rect width="640" height="420" fill="#EAE9E4"/>
+            <rect width="640" height="420" fill="url(#halftone-dots-md)"/>
+            <rect x="40" y="55" width="240" height="150" fill="#181818" stroke="#0A0A0A" stroke-width="4"/>
+            <rect x="58" y="75" width="135" height="95" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+            <path d="M62 122 Q 82 82, 102 122 T 142 122 T 182 122" fill="none" stroke="#0A0A0A" stroke-width="3.5"/>
+            <path d="M62 122 Q 82 82, 102 122 T 142 122 T 182 122" fill="none" stroke="#FF4D00" stroke-width="3.5" class="osc-wave"/>
+            <circle cx="225" cy="95" r="12" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="2"/>
+            <circle cx="255" cy="95" r="12" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="2"/>
+            <circle cx="225" cy="135" r="12" fill="#FF4D00" stroke="#0A0A0A" stroke-width="2" class="pcb-led-fast"/>
+            <circle cx="255" cy="135" r="12" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="2"/>
+            <rect x="330" y="260" width="250" height="24" fill="#0A0A0A"/>
+            <rect x="425" y="185" width="52" height="75" fill="#1E1E1E" stroke="#0A0A0A" stroke-width="4"/>
+            <line x1="450" y1="190" x2="380" y2="105" stroke="#0A0A0A" stroke-width="22" stroke-linecap="round"/>
+            <line x1="380" y1="105" x2="485" y2="62" stroke="#2B2B2B" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="380" cy="105" r="16" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="5"/>
+            <circle cx="450" cy="190" r="18" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="5"/>
+            <polygon points="0,285 640,285 640,420 0,420" fill="#CCCCCC" stroke="#0A0A0A" stroke-width="4"/>
+            <polygon points="0,285 640,285 640,420 0,420" fill="url(#halftone-dots-sm)"/>
+            <polygon points="110,315 360,315 390,385 80,385" fill="#181818" stroke="#0A0A0A" stroke-width="4"/>
+            <rect x="175" y="332" width="110" height="36" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+            <line x1="120" y1="350" x2="175" y2="350" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="285" y1="350" x2="350" y2="350" stroke="#FFFFFF" stroke-width="3"/>
+            <rect width="640" height="420" fill="url(#dither-grid)" opacity="0.45"/>
+          </svg>
+        `;
+      }
+
+      function sceneRover() {
+        return `
+          <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Autonomous Campus Rover V2 halftone illustration">
+            <rect width="640" height="380" fill="#ECEBE7"/>
+            <rect width="640" height="380" fill="url(#halftone-dots-sm)"/>
+            <rect x="0" y="245" width="640" height="135" fill="#D0CFCA"/>
+            <rect x="0" y="245" width="640" height="135" fill="url(#halftone-dots-md)"/>
+            <line x1="0" y1="245" x2="640" y2="245" stroke="#0A0A0A" stroke-width="3"/>
+            <line x1="295" y1="110" x2="115" y2="75" stroke="#FF4D00" stroke-width="2.2" class="lidar-beam"/>
+            <line x1="295" y1="110" x2="105" y2="125" stroke="#0A0A0A" stroke-width="1.6" class="lidar-beam"/>
+            <line x1="345" y1="110" x2="530" y2="75" stroke="#FF4D00" stroke-width="2.2" class="lidar-beam"/>
+            <line x1="345" y1="110" x2="540" y2="125" stroke="#0A0A0A" stroke-width="1.6" class="lidar-beam"/>
+            <line x1="415" y1="165" x2="415" y2="95" stroke="#0A0A0A" stroke-width="4"/>
+            <line x1="440" y1="165" x2="440" y2="115" stroke="#0A0A0A" stroke-width="3"/>
+            <rect x="285" y="88" width="64" height="44" fill="#141414" stroke="#0A0A0A" stroke-width="4"/>
+            <rect x="295" y="100" width="44" height="14" fill="#FFFFFF"/>
+            <rect x="304" y="132" width="26" height="28" fill="#2A2A2A" stroke="#0A0A0A" stroke-width="3"/>
+            <polygon points="180,160 455,160 475,215 165,215" fill="#202020" stroke="#0A0A0A" stroke-width="4"/>
+            <rect x="200" y="172" width="140" height="28" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="3"/>
+            <rect x="355" y="175" width="80" height="22" fill="#0A0A0A"/>
+            <circle cx="372" cy="186" r="5" fill="#FF4D00" class="pcb-led-fast"/>
+            <line x1="210" y1="215" x2="185" y2="265" stroke="#0A0A0A" stroke-width="9"/>
+            <line x1="320" y1="215" x2="320" y2="265" stroke="#0A0A0A" stroke-width="9"/>
+            <line x1="430" y1="215" x2="450" y2="265" stroke="#0A0A0A" stroke-width="9"/>
+            <circle cx="185" cy="272" r="46" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="4"/>
+            <circle cx="185" cy="272" r="22" fill="#888" stroke="#FFFFFF" stroke-width="3"/>
+            <circle cx="320" cy="272" r="46" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="4"/>
+            <circle cx="320" cy="272" r="22" fill="#888" stroke="#FFFFFF" stroke-width="3"/>
+            <circle cx="450" cy="272" r="46" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="4"/>
+            <circle cx="450" cy="272" r="22" fill="#888" stroke="#FFFFFF" stroke-width="3"/>
+            <rect width="640" height="380" fill="url(#dither-grid)" opacity="0.4"/>
+          </svg>
+        `;
+      }
+
+      function sceneMeshNet() {
+        return `
+          <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MeshNet Campus decentralized network dashboard">
+            <rect width="640" height="380" fill="#141414"/>
+            <rect x="0" y="0" width="640" height="44" fill="#1F1F1F" stroke="#0A0A0A" stroke-width="2"/>
+            <text x="52" y="27" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Decentralized Campus Network Map</text>
+            <rect x="0" y="44" width="165" height="336" fill="#181818" stroke="#333" stroke-width="2"/>
+            <rect x="16" y="64" width="120" height="10" fill="#555"/>
+            <rect x="16" y="88" width="95" height="8" fill="#888"/>
+            <rect x="16" y="110" width="110" height="8" fill="#888"/>
+            <rect x="16" y="132" width="84" height="8" fill="#FF4D00"/>
+            <rect x="16" y="154" width="102" height="8" fill="#888"/>
+            <rect x="165" y="44" width="320" height="336" fill="#F2F1ED"/>
+            <rect x="165" y="44" width="320" height="336" fill="url(#halftone-dots-sm)"/>
+            <line x1="220" y1="140" x2="310" y2="190" stroke="#0A0A0A" stroke-width="2.5"/>
+            <line x1="220" y1="140" x2="310" y2="190" stroke="#FF4D00" stroke-width="2.5" class="mesh-packet"/>
+            <line x1="310" y1="190" x2="410" y2="120" stroke="#0A0A0A" stroke-width="2.5"/>
+            <line x1="310" y1="190" x2="410" y2="120" stroke="#FF4D00" stroke-width="2.5" class="mesh-packet"/>
+            <line x1="310" y1="190" x2="375" y2="275" stroke="#FF4D00" stroke-width="3"/>
+            <line x1="310" y1="190" x2="375" y2="275" stroke="#FFFFFF" stroke-width="2.2" class="mesh-packet"/>
+            <line x1="220" y1="140" x2="255" y2="285" stroke="#0A0A0A" stroke-width="2"/>
+            <line x1="255" y1="285" x2="375" y2="275" stroke="#0A0A0A" stroke-width="2.5"/>
+            <circle cx="220" cy="140" r="9" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="310" cy="190" r="15" fill="none" stroke="#FF4D00" stroke-width="2" class="pcb-led-blink"/>
+            <circle cx="310" cy="190" r="11" fill="#FF4D00" stroke="#0A0A0A" stroke-width="3"/>
+            <circle cx="410" cy="120" r="9" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="375" cy="275" r="9" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="255" cy="285" r="8" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="485" y="44" width="155" height="336" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+            <text x="500" y="72" fill="#0A0A0A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">CAMPUS NODES</text>
+            <rect x="500" y="88" width="122" height="10" fill="#181818"/>
+            <rect x="500" y="108" width="96" height="8" fill="#777"/>
+            <rect x="500" y="126" width="110" height="8" fill="#777"/>
+            <rect x="500" y="156" width="122" height="65" fill="url(#halftone-dots-md)" stroke="#0A0A0A" stroke-width="2"/>
+            <polyline points="505,205 535,180 565,195 612,168" fill="none" stroke="#FF4D00" stroke-width="3" class="osc-wave"/>
+          </svg>
+        `;
+      }
+
+      function sceneNetworkCard(kind) {
+        if (kind === "alumni") {
+          return `
+            <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="300" fill="#EAE9E4"/>
+              <rect width="400" height="300" fill="url(#halftone-dots-sm)"/>
+              <rect x="24" y="24" width="352" height="120" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+              <circle cx="88" cy="145" r="28" fill="#0A0A0A"/>
+              <path d="M40 298 C40 190 136 190 136 298 Z" fill="#1C1C1C"/>
+              <circle cx="195" cy="155" r="24" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <path d="M166 142 C172 115 218 115 222 145 Z" fill="#0A0A0A"/>
+              <path d="M150 298 C150 195 240 195 240 298 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <circle cx="315" cy="138" r="29" fill="#0A0A0A"/>
+              <path d="M262 298 C262 185 368 185 368 298 Z" fill="#0A0A0A"/>
+              <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.5"/>
+            </svg>
+          `;
+        }
+        if (kind === "mentorship") {
+          return `
+            <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="300" fill="#EAE9E4"/>
+              <rect width="400" height="300" fill="url(#halftone-dots-md)"/>
+              <circle cx="88" cy="135" r="24" fill="#0A0A0A"/>
+              <path d="M42 250 C42 175 134 175 134 250 Z" fill="#222"/>
+              <circle cx="168" cy="118" r="24" fill="#0A0A0A"/>
+              <path d="M124 240 C124 160 212 160 212 240 Z" fill="#141414"/>
+              <circle cx="245" cy="110" r="25" fill="#0A0A0A"/>
+              <path d="M202 238 C202 155 290 155 290 238 Z" fill="#333"/>
+              <circle cx="322" cy="135" r="25" fill="#0A0A0A"/>
+              <path d="M276 250 C276 175 368 175 368 250 Z" fill="#181818"/>
+              <polygon points="105,215 265,215 240,282 80,282" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.45"/>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#121212"/>
+            <rect width="400" height="300" fill="url(#halftone-dots-light)"/>
+            <polyline points="0,70 110,70 155,115 280,115 340,60 400,60" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+            <polyline points="0,70 110,70 155,115 280,115 340,60 400,60" fill="none" stroke="#FF4D00" stroke-width="3" class="pcb-trace-pulse"/>
+            <polyline points="0,155 85,155 130,200 260,200 315,150 400,150" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+            <polyline points="0,155 85,155 130,200 260,200 315,150 400,150" fill="none" stroke="#FF4D00" stroke-width="3" class="pcb-trace-pulse-rev"/>
+            <polyline points="0,240 140,240 185,180 310,180 355,230 400,230" fill="none" stroke="#FF4D00" stroke-width="3"/>
+            <polyline points="0,240 140,240 185,180 310,180 355,230 400,230" fill="none" stroke="#FFFFFF" stroke-width="2.5" class="pcb-trace-pulse"/>
+            <polyline points="60,0 60,95 120,155 120,300" fill="none" stroke="#BBBBBB" stroke-width="2"/>
+            <circle cx="155" cy="115" r="6" fill="#FFFFFF"/>
+            <circle cx="280" cy="115" r="6" fill="#FFFFFF"/>
+            <circle cx="260" cy="200" r="7" fill="#FF4D00" class="pcb-led-fast"/>
+            <circle cx="185" cy="180" r="6" fill="#FFFFFF"/>
+            <circle cx="120" cy="155" r="6" fill="#FFFFFF"/>
+          </svg>
+        `;
+      }
+
+      function scenePortrait(person) {
+        const variants = {
+          alex: `
+            <rect width="300" height="300" fill="#EAE9E4"/>
+            <rect width="300" height="300" fill="url(#halftone-dots-md)"/>
+            <path d="M42 300 C42 208 258 208 258 300 Z" fill="#2A2A2A" stroke="#0A0A0A" stroke-width="4"/>
+            <polygon points="122,222 150,256 178,222" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+            <rect x="130" y="180" width="40" height="48" fill="#D5D4CF" stroke="#0A0A0A" stroke-width="3"/>
+            <ellipse cx="150" cy="134" rx="50" ry="60" fill="#E5E4E0" stroke="#0A0A0A" stroke-width="4"/>
+            <path d="M96 122 C96 60 204 60 204 126 C185 95 115 95 96 122 Z" fill="#0A0A0A"/>
+            <rect x="108" y="122" width="34" height="22" fill="none" stroke="#0A0A0A" stroke-width="4.5"/>
+            <rect x="158" y="122" width="34" height="22" fill="none" stroke="#0A0A0A" stroke-width="4.5"/>
+            <line x1="142" y1="131" x2="158" y2="131" stroke="#0A0A0A" stroke-width="4.5"/>
+            <circle cx="125" cy="133" r="4" fill="#0A0A0A"/>
+            <circle cx="175" cy="133" r="4" fill="#0A0A0A"/>
+            <path d="M136 168 Q150 176 164 168" fill="none" stroke="#0A0A0A" stroke-width="3.5" stroke-linecap="round"/>
+            <rect width="300" height="300" fill="url(#dither-grid)" opacity="0.42"/>
+          `,
+          sarah: `
+            <rect width="300" height="300" fill="#EAE9E4"/>
+            <rect width="300" height="300" fill="url(#halftone-dots-md)"/>
+            <path d="M74 130 C74 52 226 52 226 130 L236 250 L64 250 Z" fill="#121212"/>
+            <path d="M46 300 C46 212 254 212 254 300 Z" fill="#1E1E1E" stroke="#0A0A0A" stroke-width="4"/>
+            <ellipse cx="150" cy="136" rx="46" ry="56" fill="#EAE9E4" stroke="#0A0A0A" stroke-width="4"/>
+            <path d="M104 122 C112 76 188 76 196 122 C170 96 130 96 104 122 Z" fill="#121212"/>
+            <circle cx="130" cy="132" r="4.5" fill="#0A0A0A"/>
+            <circle cx="170" cy="132" r="4.5" fill="#0A0A0A"/>
+            <path d="M132 164 Q150 174 168 164" fill="none" stroke="#0A0A0A" stroke-width="3.5" stroke-linecap="round"/>
+            <rect width="300" height="300" fill="url(#dither-grid)" opacity="0.4"/>
+          `,
+          marcus: `
+            <rect width="300" height="300" fill="#EAE9E4"/>
+            <rect width="300" height="300" fill="url(#halftone-dots-md)"/>
+            <path d="M44 300 C44 210 256 210 256 300 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+            <rect x="130" y="182" width="40" height="44" fill="#222" stroke="#0A0A0A" stroke-width="3"/>
+            <ellipse cx="150" cy="134" rx="48" ry="58" fill="#2A2A2A" stroke="#0A0A0A" stroke-width="4"/>
+            <path d="M102 114 C102 65 198 65 198 114 Z" fill="#0A0A0A"/>
+            <circle cx="130" cy="128" r="4.5" fill="#FFFFFF"/>
+            <circle cx="170" cy="128" r="4.5" fill="#FFFFFF"/>
+            <path d="M126 156 Q150 180 174 156 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/>
+            <rect width="300" height="300" fill="url(#dither-grid)" opacity="0.38"/>
+          `,
+          priya: `
+            <rect width="300" height="300" fill="#EAE9E4"/>
+            <rect width="300" height="300" fill="url(#halftone-dots-md)"/>
+            <circle cx="150" cy="60" r="26" fill="#0A0A0A"/>
+            <path d="M50 300 C50 214 250 214 250 300 Z" fill="#C4C3BE" stroke="#0A0A0A" stroke-width="4"/>
+            <ellipse cx="150" cy="140" rx="46" ry="55" fill="#DFDED9" stroke="#0A0A0A" stroke-width="4"/>
+            <path d="M104 128 C108 82 192 82 196 128 C170 102 130 102 104 128 Z" fill="#0A0A0A"/>
+            <circle cx="131" cy="136" r="4.5" fill="#0A0A0A"/>
+            <circle cx="169" cy="136" r="4.5" fill="#0A0A0A"/>
+            <path d="M135 166 Q150 174 165 166" fill="none" stroke="#0A0A0A" stroke-width="3.5" stroke-linecap="round"/>
+            <rect width="300" height="300" fill="url(#dither-grid)" opacity="0.4"/>
+          `
+        };
+        return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">${variants[person] || variants.alex}</svg>`;
+      }
+
+      function sceneLegacy(kind) {
+        if (kind === "genesis") {
+          return `
+            <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="300" fill="#F2F1ED"/>
+              <rect width="400" height="300" fill="url(#halftone-dots-sm)"/>
+              <circle cx="72" cy="88" r="20" fill="#0A0A0A"/>
+              <path d="M40 190 C40 120 104 120 104 190 Z" fill="#181818"/>
+              <circle cx="145" cy="82" r="20" fill="#0A0A0A"/>
+              <path d="M112 185 C112 115 178 115 178 185 Z" fill="#2A2A2A"/>
+              <circle cx="222" cy="80" r="20" fill="#0A0A0A"/>
+              <path d="M190 185 C190 115 254 115 254 185 Z" fill="#111"/>
+              <circle cx="295" cy="88" r="20" fill="#0A0A0A"/>
+              <path d="M262 190 C262 120 328 120 328 190 Z" fill="#222"/>
+              <circle cx="352" cy="96" r="19" fill="#0A0A0A"/>
+              <path d="M320 195 C320 130 385 130 385 195 Z" fill="#181818"/>
+              <rect x="20" y="195" width="360" height="105" fill="#D4D3CE" stroke="#0A0A0A" stroke-width="3"/>
+              <rect x="135" y="170" width="130" height="75" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <rect x="155" y="188" width="42" height="30" fill="#0A0A0A"/>
+              <circle cx="228" cy="205" r="12" fill="#FF4D00" stroke="#0A0A0A" stroke-width="2.5" class="pcb-led-blink"/>
+              <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.45"/>
+            </svg>
+          `;
+        }
+        if (kind === "alumni_wall") {
+          return `
+            <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="300" fill="#181818"/>
+              <rect x="105" y="26" width="190" height="105" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <rect x="125" y="46" width="75" height="40" fill="url(#halftone-dots-md)" stroke="#0A0A0A" stroke-width="2"/>
+              <line x1="215" y1="54" x2="275" y2="54" stroke="#0A0A0A" stroke-width="4"/>
+              <line x1="215" y1="72" x2="265" y2="72" stroke="#FF4D00" stroke-width="4" class="osc-wave"/>
+              <circle cx="70" cy="205" r="18" fill="#E5E4E0"/>
+              <circle cx="125" cy="195" r="18" fill="#FFFFFF"/>
+              <circle cx="185" cy="208" r="19" fill="#D0CFCA"/>
+              <circle cx="245" cy="196" r="18" fill="#FFFFFF"/>
+              <circle cx="305" cy="204" r="18" fill="#E5E4E0"/>
+              <circle cx="355" cy="192" r="17" fill="#FFFFFF"/>
+              <rect x="0" y="220" width="400" height="80" fill="#0A0A0A"/>
+              <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.5"/>
+            </svg>
+          `;
+        }
+        if (kind === "presidents_stage") {
+          return `
+            <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="300" fill="#181818"/>
+              <rect x="92" y="22" width="248" height="122" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
+              <rect x="112" y="42" width="84" height="68" fill="url(#halftone-dots-md)" stroke="#0A0A0A" stroke-width="2.5"/>
+              <line x1="212" y1="54" x2="316" y2="54" stroke="#0A0A0A" stroke-width="4"/>
+              <line x1="212" y1="74" x2="296" y2="74" stroke="#FF4D00" stroke-width="4" class="osc-wave"/>
+              <line x1="212" y1="94" x2="280" y2="94" stroke="#0A0A0A" stroke-width="3"/>
+              <circle cx="62" cy="144" r="18" fill="#E5E4E0"/>
+              <path d="M32 232 C32 174 92 174 92 232 Z" fill="#0A0A0A"/>
+              <circle cx="115" cy="212" r="20" fill="#0A0A0A"/>
+              <circle cx="172" cy="204" r="21" fill="#2A2A2A"/>
+              <circle cx="234" cy="212" r="20" fill="#0A0A0A"/>
+              <circle cx="294" cy="204" r="21" fill="#1F1F1F"/>
+              <circle cx="350" cy="214" r="20" fill="#0A0A0A"/>
+              <rect x="0" y="226" width="400" height="74" fill="#0A0A0A"/>
+              <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.48"/>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#ECEBE7"/>
+            <rect width="400" height="300" fill="url(#halftone-dots-sm)"/>
+            <circle cx="95" cy="78" r="22" fill="#0A0A0A"/>
+            <rect x="65" y="102" width="60" height="90" fill="#181818"/>
+            <circle cx="170" cy="72" r="22" fill="#0A0A0A"/>
+            <rect x="140" y="96" width="60" height="95" fill="#2A2A2A"/>
+            <circle cx="245" cy="75" r="22" fill="#0A0A0A"/>
+            <rect x="215" y="99" width="60" height="92" fill="#111"/>
+            <circle cx="315" cy="80" r="22" fill="#0A0A0A"/>
+            <rect x="285" y="104" width="60" height="88" fill="#222"/>
+            <circle cx="135" cy="160" r="22" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3.5"/>
+            <path d="M95 298 C95 198 175 198 175 298 Z" fill="#D0CFCA" stroke="#0A0A0A" stroke-width="3"/>
+            <circle cx="255" cy="158" r="22" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3.5"/>
+            <path d="M215 298 C215 196 295 196 295 298 Z" fill="#0A0A0A"/>
+            <rect width="400" height="300" fill="url(#dither-grid)" opacity="0.45"/>
+          </svg>
+        `;
+      }
+
+      /* =========================================================
+         FULL-PAGE SECTION RENDERERS (ALL 7 IN ORDER)
+         ========================================================= */
+      function renderEventCardsHtml() {
+        const filtered = state.events.filter(
+          (ev) => state.eventFilter === "ALL" || ev.category === state.eventFilter
+        );
+        return filtered
+          .map((ev) => {
+            const isRsvped = state.rsvpedEventIds.has(ev.id);
+            return `
+              <article class="event-card anim-item ${ev.featured ? "featured" : ""}">
+                <div class="event-card-top">
+                  <div class="event-date-badge">${ev.date}</div>
+                </div>
+                <div class="event-card-body">
+                  <div>
+                    <h3 class="card-title">${ev.title}</h3>
+                    <div class="event-location">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 1C5.2 1 3 3.2 3 6c0 3.7 5 9 5 9s5-5.3 5-9c0-2.8-2.2-5-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
+                      </svg>
+                      <span>${ev.location}</span>
+                    </div>
+                  </div>
+                  <div class="event-footer">
+                    <span class="event-spots">${isRsvped ? "STATUS: CONFIRMED" : ev.spots}</span>
+                    <button
+                      class="btn btn-sm ${isRsvped ? "btn-light" : ev.featured ? "btn-orange" : "btn-muted"}"
+                      data-rsvp-id="${ev.id}"
+                    >
+                      ${isRsvped ? "RSVP'D &#10003;" : "RSVP &rarr;"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderProjectCardsHtml() {
+        return state.projects
+          .map((proj) => {
+            const svg = proj.scene === "rover" ? sceneRover() : sceneMeshNet();
+            const tagsHtml = proj.tags.map((t) => `<span>[${t}]</span>`).join(" ");
+            return `
+              <article class="brutal-card project-card anim-item ${proj.featured ? "featured" : ""}">
+                ${renderPCBFrame({
+                  badge: proj.badge,
+                  innerSVG: svg,
+                  featured: false,
+                  labelRight: "CORE_02"
+                })}
+                <div class="project-card-meta">
+                  <div class="tag-row">${tagsHtml}</div>
+                  <h3 class="card-title">${proj.title}</h3>
+                  <p class="project-desc">${proj.description}</p>
+                  <button
+                    class="btn btn-sm ${proj.featured ? "btn-orange" : "btn-muted"}"
+                    data-project-id="${proj.id}"
+                  >
+                    View Repo &#x2197;
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAllSections() {
+        const networkCards = [
+          { id: "net-alumni", tags: ["ALUMNI", "TECH"], title: "ALUMNI DIRECTORY", cta: "Search &rarr;", featured: true, kind: "alumni" },
+          { id: "net-mentors", tags: ["MENTORS", "COLLAB"], title: "1:1 MENTORSHIP", cta: "Book a Spot &#x2197;", featured: false, kind: "mentorship" },
+          { id: "net-partners", tags: ["PARTNERS", "JOBS"], title: "CAMPUS PARTNERS", cta: "Explore &#x2197;", featured: false, kind: "partners" }
+        ];
+
+        return `
+          <!-- 1. HOME / HERO SECTION -->
+          <section id="section-home" class="page-section" data-section="home" aria-label="Technovation Hero">
+            <div class="container">
+              <div class="hero-grid">
+                <div>
+                  <h1 class="hero-headline">
+                    <span class="hero-surrounding">The tech network<br />that </span>
+                    <span class="accent-highlight italic portal-focal" data-portal-focal="home">never st<span class="portal-letter">o</span>ps.${brushUnderlineSVG(true)}</span>
+                  </h1>
+                  <p class="subheadline hero-surrounding">
+                    Technovation connects builders, innovators, and future leaders through workshops,
+                    hackathons, and real-world tech collaborations.
+                  </p>
+                  <div class="hero-cta-row hero-surrounding">
+                    <button class="btn btn-orange" data-action="open-join">Join the club &rarr;</button>
+                    <button class="btn btn-muted" data-nav="events">Explore events &#x2197;</button>
+                  </div>
+                  <div class="hero-meta-strip hero-surrounding">
+                    <div class="hero-meta-item"><strong>500+</strong>ACTIVE MEMBERS</div>
+                    <div class="hero-meta-item"><strong>40+</strong>SHIPPED REPOS</div>
+                    <div class="hero-meta-item"><strong>OCT 24</strong>NEXT HACKATHON</div>
+                  </div>
+                  <div class="scroll-cue hero-surrounding">
+                    <span class="scroll-cue-dot"></span>
+                    <span>SCROLL TO ENTER PORTAL &darr;</span>
+                  </div>
+                </div>
+
+                <div class="hero-surrounding">
+                  ${renderPCBFrame({
+                    badge: "Campus Tech Hub",
+                    photoUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+                    photoAlt: "Students collaborating on laptops at a Technovation hackathon",
+                    innerSVG: sceneHackathonHub(),
+                    featured: true,
+                    tall: true,
+                    labelRight: "CORE_02"
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. ABOUT SECTION -->
+          <section id="section-about" class="page-section" data-section="about" aria-label="About Technovation">
+            <div class="container">
+              <div class="about-grid">
+                <div>
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Built for </span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="about">buil<span class="portal-letter">d</span>ers.${brushUnderlineSVG(false)}</span>
+                  </h2>
+                  <div class="sec-fade">
+                    <p class="subheadline anim-item" style="max-width:580px;">
+                      Founded to bridge the gap between campus theory and real-world engineering,
+                      Technovation is a high-velocity collective of developers, designers, and founders.
+                    </p>
+                  </div>
+
+                  <div class="stats-strip sec-fade">
+                    <div class="stat-box featured anim-item">
+                      <div class="stat-num" data-count="500" data-suffix="+">500+</div>
+                      <div class="stat-label">ACTIVE MEMBERS</div>
+                    </div>
+                    <div class="stat-box anim-item">
+                      <div class="stat-num" data-count="40" data-suffix="+">40+</div>
+                      <div class="stat-label">SHIPPED PROJECTS</div>
+                    </div>
+                    <div class="stat-box anim-item">
+                      <div class="stat-num" data-count="24" data-suffix="">24</div>
+                      <div class="stat-label">ANNUAL HACKATHONS</div>
+                    </div>
+                  </div>
+
+                  <div class="sec-fade">
+                    <div class="hero-cta-row anim-item">
+                      <button class="btn btn-orange" data-nav="projects">Inspect Shipped Work &rarr;</button>
+                      <button class="btn btn-light" data-nav="team">Meet the Crew &#x2197;</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sec-fade">
+                  <div class="anim-item">
+                    ${renderPCBFrame({
+                      badge: "Hardware & Dev Lab",
+                      innerSVG: sceneHardwareLab(),
+                      featured: true,
+                      tall: true,
+                      labelRight: "LAB_03"
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pillars-grid sec-fade">
+                <article class="brutal-card pillar-card anim-item">
+                  <span class="pillar-tag">[01 // SHIP WEEKLY]</span>
+                  <h3 class="card-title">PROTOTYPE OVER SLIDES</h3>
+                  <p>Every squad runs 2-week build cycles with live demos on Fridays. Working hardware and deployed endpoints beat theoretical pitch decks.</p>
+                </article>
+                <article class="brutal-card pillar-card anim-item">
+                  <span class="pillar-tag">[02 // OPEN LABS]</span>
+                  <h3 class="card-title">24/7 BENCH ACCESS</h3>
+                  <p>Badge access to Tech Hub Lab 3: soldering stations, 3D printers, oscilloscopes, and bare-metal GPU nodes for member projects.</p>
+                </article>
+                <article class="brutal-card pillar-card anim-item">
+                  <span class="pillar-tag">[03 // HIGH SIGNAL]</span>
+                  <h3 class="card-title">ALUMNI PIPELINE</h3>
+                  <p>Direct 1:1 pairing with 1,000+ alumni engineers and founders for architecture feedback, internships, and seed micro-grants.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. EVENTS SECTION -->
+          <section id="section-events" class="page-section" data-section="events" aria-label="Upcoming Events">
+            <div class="container">
+              <div class="page-header">
+                <div class="page-header-left">
+                  <div class="sec-fade">
+                    <div class="live-status-pill anim-item"><span class="live-dot"></span><span>SPRINT REGISTRATION // LIVE</span></div>
+                  </div>
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Upcoming sprints &amp;<br /></span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="events">sessi<span class="portal-letter">o</span>ns.${brushUnderlineSVG(false)}</span>
+                  </h2>
+                  <div class="sec-fade">
+                    <p class="subheadline anim-item" style="margin-top:26px;">
+                      Ready to build, hack, and connect? Sign up for our next campus events.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="sec-fade">
+                  <div class="filter-bar anim-item" id="events-filter-bar" role="group" aria-label="Filter events">
+                    <button class="btn btn-filter active" data-filter="ALL">[ ALL ]</button>
+                    <button class="btn btn-filter" data-filter="HACKATHONS">[ HACKATHONS ]</button>
+                    <button class="btn btn-filter" data-filter="WORKSHOPS">[ WORKSHOPS ]</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="events-grid sec-fade" id="events-grid-mount">
+                ${renderEventCardsHtml()}
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. PROJECTS SECTION -->
+          <section id="section-projects" class="page-section" data-section="projects" aria-label="Member Projects">
+            <div class="container">
+              <div class="page-header">
+                <div class="page-header-left">
+                  <div class="sec-fade">
+                    <div class="live-status-pill anim-item"><span class="live-dot"></span><span>REPOS_SHIPPED // ACTIVE</span></div>
+                  </div>
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Shipped by </span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="projects">mem<span class="portal-letter">b</span>ers.${brushUnderlineSVG(false)}</span>
+                  </h2>
+                </div>
+                <div class="sec-fade">
+                  <button class="btn btn-light anim-item" data-action="open-submit-project">[+ SUBMIT PROJECT]</button>
+                </div>
+              </div>
+
+              <div class="projects-grid sec-fade" id="projects-grid-mount">
+                ${renderProjectCardsHtml()}
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. NETWORK SECTION -->
+          <section id="section-network" class="page-section" data-section="network" aria-label="Technovation Network">
+            <div class="container">
+              <div class="page-header">
+                <div class="page-header-left">
+                  <div class="sec-fade">
+                    <div class="live-status-pill anim-item"><span class="live-dot"></span><span>1,000+ NODES SYNCED</span></div>
+                  </div>
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Connect the </span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="network">d<span class="portal-letter">o</span>ts.${brushUnderlineSVG(false)}</span>
+                  </h2>
+                </div>
+                <div class="sec-fade">
+                  <button class="btn btn-light anim-item" data-action="open-join">[+ JOIN NETWORK]</button>
+                </div>
+              </div>
+
+              <div class="three-col-grid sec-fade">
+                ${networkCards
+                  .map(
+                    (c) => `
+                  <article class="brutal-card ic-card anim-item ${c.featured ? "featured" : ""}">
+                    ${renderICFrame({ innerSVG: sceneNetworkCard(c.kind) })}
+                    <div class="ic-card-body">
+                      <div>
+                        <div class="tag-row">${c.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+                        <h3 class="card-title" style="margin-top:8px;">${c.title}</h3>
+                      </div>
+                      <div class="ic-card-actions">
+                        <button
+                          class="btn btn-sm ${c.featured ? "btn-orange" : "btn-muted"}"
+                          data-network-id="${c.id}"
+                        >
+                          ${c.cta}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. TEAM SECTION -->
+          <section id="section-team" class="page-section" data-section="team" aria-label="Technovation Leadership Team">
+            <div class="container">
+              <div class="page-header">
+                <div class="page-header-left">
+                  <div class="sec-fade">
+                    <div class="live-status-pill anim-item"><span class="live-dot"></span><span>CORE_BOARD // 2026 ACTIVE</span></div>
+                  </div>
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Meet the </span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="team">cr<span class="portal-letter">e</span>w.${brushUnderlineSVG(false)}</span>
+                  </h2>
+                </div>
+                <div class="sec-fade">
+                  <button class="btn btn-light anim-item" data-action="open-join-team">[+ JOIN TEAM]</button>
+                </div>
+              </div>
+
+              <div class="four-col-grid sec-fade">
+                ${state.team
+                  .map(
+                    (member) => `
+                  <article class="brutal-card team-card anim-item ${member.featured ? "featured" : ""}">
+                    ${renderICFrame({ innerSVG: scenePortrait(member.portrait), square: true })}
+                    <div class="team-card-body">
+                      <div>
+                        <div class="tag-row">${member.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+                        <h3 class="card-title" style="margin-top:8px;">${member.name}</h3>
+                      </div>
+                      <div>
+                        <button
+                          class="btn btn-sm ${member.featured ? "btn-orange" : "btn-muted"}"
+                          data-member-id="${member.id}"
+                        >
+                          ${member.featured ? "Bio &rarr;" : "Bio &#x2197;"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. LEGACY SECTION -->
+          <section id="section-legacy" class="page-section" data-section="legacy" aria-label="Technovation Founding Legacy">
+            <div class="container">
+              <div class="page-header">
+                <div class="page-header-left">
+                  <h2 class="view-headline">
+                    <span class="sec-fade">Our founding </span>
+                    <span class="accent-highlight portal-focal" data-portal-focal="legacy">
+                      legacy.${brushUnderlineSVG(false)}
+                    </span>
+                  </h2>
+                </div>
+                <div class="sec-fade">
+                  <div class="archive-pill anim-item"><span class="live-dot" style="margin-right:8px;vertical-align:middle;"></span>[2018 &mdash; 2026 ARCHIVE]</div>
+                </div>
+              </div>
+
+              <div class="four-col-grid sec-fade">
+                ${state.legacy
+                  .map(
+                    (item) => `
+                  <article class="brutal-card ic-card anim-item ${item.featured ? "featured" : ""}">
+                    ${renderICFrame({ innerSVG: sceneLegacy(item.scene) })}
+                    <div class="ic-card-body">
+                      <div>
+                        <div class="tag-row">${item.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+                        <h3 class="card-title" style="margin-top:8px;">${item.title}</h3>
+                      </div>
+                      <div class="ic-card-actions">
+                        <button
+                          class="btn btn-sm ${item.featured ? "btn-orange" : "btn-muted"}"
+                          data-legacy-id="${item.id}"
+                        >
+                          ${item.cta}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      /* =========================================================
+         GSAP + SCROLLTRIGGER CHOREOGRAPHY
+         1. Signature "never stops." pinned portal zoom + handoffs
+         2. Staggered section entrances
+         3. ScrollSpy active nav sync
+         4. Nav click brutalist shutter swap + ScrollTrigger sync
+         ========================================================= */
+      const sectionOrder = ["home", "about", "events", "projects", "network", "team", "legacy"];
+      const pinTriggers = {}; // Maps sectionId -> ScrollTrigger instance for exact jump landing
+      const entranceTriggers = {}; // Maps sectionId -> entrance Timeline
+      let cachedCenters = {};
+      let activePortalKey = null;
+
+      const portalOverlay = document.getElementById("portal-overlay");
+      const portalStage = document.getElementById("portal-stage");
+      const portalLeftEl = document.getElementById("portal-word-left");
+      const portalCoreEl = document.getElementById("portal-word-core");
+      const portalRightEl = document.getElementById("portal-word-right");
+
+      function showPortalStage(secId, focalEl, x, y, fontSize, opacity) {
+        const info = cachedCenters[secId];
+        if (!info) return;
+        if (activePortalKey !== secId) {
+          activePortalKey = secId;
+          portalLeftEl.textContent = info.leftText;
+          portalRightEl.textContent = info.rightText;
+          portalCoreEl.innerHTML = `${info.coreChar}<svg class="portal-brush" style="--brush-left:${info.brushLeftEm.toFixed(3)}em;--brush-w:${info.brushWEm.toFixed(3)}em;" viewBox="0 0 260 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 Q 75 4, 140 9 T 256 7" stroke="#FF4D00" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M8 14 Q 90 10, 170 13 T 248 11" stroke="#FF4D00" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.88"/></svg>`;
+          portalStage.classList.toggle("italic", info.isItalic);
+          portalOverlay.classList.add("active");
+        }
+        focalEl.style.opacity = "0";
+        portalStage.style.left = x.toFixed(1) + "px";
+        portalStage.style.top = y.toFixed(1) + "px";
+        portalStage.style.fontSize = fontSize.toFixed(1) + "px";
+        portalStage.style.opacity = String(opacity);
+      }
+
+      const portalRefs = {}; // Maps sectionId -> { proxy, focalEl }
+      let isJumping = false;
+      let autoAdvanceTween = null;
+
+      function cancelAutoAdvance() {
+        if (autoAdvanceTween) {
+          autoAdvanceTween.kill();
+          autoAdvanceTween = null;
+        }
+      }
+
+      function hidePortalStage(secId, focalEl, restoreFocal = true) {
+        if (focalEl) {
+          focalEl.style.opacity = restoreFocal ? "1" : "0";
+        }
+        if (!secId || activePortalKey === secId) {
+          activePortalKey = null;
+          portalOverlay.classList.remove("active");
+        }
+      }
+
+      function resetAllPortalOverlays() {
+        activePortalKey = null;
+        portalOverlay.classList.remove("active");
+        Object.keys(portalRefs).forEach((k) => {
+          const ref = portalRefs[k];
+          ref.proxy.move = 0;
+          ref.proxy.zoom = 0;
+          ref.proxy.fade = 1;
+          if (ref.focalEl) ref.focalEl.style.opacity = "1";
+        });
+        document.querySelectorAll("[data-portal-focal]").forEach((el) => {
+          el.style.opacity = "1";
+        });
+      }
+
+      function setActiveNav(sectionId) {
+        state.activeSection = sectionId;
+        document.querySelectorAll(".nav-link").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.nav === sectionId);
+        });
+      }
+
+      /**
+       * Measures resting center position and font metrics of each focal phrase's .portal-letter
+       * relative to its owning section, enabling 4K-sharp pure font-size zoom (no transform:scale).
+       */
+      function computeFocalCenters() {
+        cachedCenters = {};
+        document.querySelectorAll("[data-portal-focal]").forEach((el) => {
+          const key = el.dataset.portalFocal;
+          const secEl = el.closest(".page-section");
+          if (!secEl) return;
+
+          const letterEl = el.querySelector(".portal-letter") || el;
+          let leftText = "";
+          let rightText = "";
+          let seenLetter = false;
+          el.childNodes.forEach((node) => {
+            if (node === letterEl) {
+              seenLetter = true;
+            } else if (node.nodeType === 3) {
+              if (!seenLetter) leftText += node.textContent;
+              else rightText += node.textContent;
+            }
+          });
+
+          const prevOpacity = el.style.opacity;
+          el.style.opacity = "1";
+          const elRect = el.getBoundingClientRect();
+          const letterRect = letterEl.getBoundingClientRect();
+          const secRect = secEl.getBoundingClientRect();
+          el.style.opacity = prevOpacity;
+
+          const baseFontSize = parseFloat(getComputedStyle(el).fontSize) || 72;
+          const letterRelX = letterRect.left - secRect.left + letterRect.width / 2;
+          const letterRelY = letterRect.top - secRect.top + letterRect.height / 2;
+          const overflowY = Math.max(0, secEl.offsetHeight - window.innerHeight);
+
+          cachedCenters[key] = {
+            leftText: leftText.replace(/\s+/g, " ").trimStart(),
+            coreChar: letterEl.textContent,
+            rightText: rightText.replace(/\s+/g, " ").trimEnd(),
+            isItalic: el.classList.contains("italic"),
+            baseFontSize,
+            wordWEm: Math.max(1.5, elRect.width / baseFontSize),
+            phraseShiftEm: ((letterRect.left + letterRect.width / 2) - (elRect.left + elRect.width / 2)) / baseFontSize,
+            startX: secRect.left + letterRelX,
+            startY: letterRelY - overflowY,
+            brushLeftEm: (elRect.left - letterRect.left) / baseFontSize - 0.04,
+            brushWEm: elRect.width / baseFontSize + 0.12
+          };
+        });
+      }
+
+      function initAnimations() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced) {
+          sectionOrder.forEach((secId) => {
+            const el = document.getElementById("section-" + secId);
+            if (!el) return;
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 55%",
+              end: "bottom 55%",
+              onEnter: () => setActiveNav(secId),
+              onEnterBack: () => setActiveNav(secId)
+            });
+          });
+          return;
+        }
+
+        ScrollTrigger.addEventListener("refreshInit", computeFocalCenters);
+        computeFocalCenters();
+
+        function autoAdvanceTo(nextSecId) {
+          if (isJumping || !nextSecId || autoAdvanceTween) return;
+          const destY = getTargetScrollY(nextSecId);
+          if (window.scrollY >= destY - 4) return;
+          const scrollObj = { y: window.scrollY };
+          const nextEnt = entranceTriggers[nextSecId];
+          if (nextEnt) nextEnt.play();
+
+          autoAdvanceTween = gsap.to(scrollObj, {
+            y: destY,
+            duration: 0.5,
+            ease: "power3.inOut",
+            onUpdate: () => {
+              window.scrollTo(0, scrollObj.y);
+            },
+            onComplete: () => {
+              autoAdvanceTween = null;
+              setActiveNav(nextSecId);
+              if (window.ScrollTrigger) ScrollTrigger.update();
+            }
+          });
+        }
+
+        window.addEventListener("wheel", cancelAutoAdvance, { passive: true });
+        window.addEventListener("touchstart", cancelAutoAdvance, { passive: true });
+
+        /* -------------------------------------------------------
+           A. HERO SIGNATURE PINNED 4K VECTOR "never stops." PORTAL
+           ------------------------------------------------------- */
+        const homeSection = document.getElementById("section-home");
+        const homeFocal = homeSection.querySelector('[data-portal-focal="home"]');
+        const homeSurrounding = homeSection.querySelectorAll(".hero-surrounding");
+        const topbar = document.getElementById("topbar");
+        const homeProxy = { move: 0, zoom: 0, fade: 1 };
+        portalRefs.home = { proxy: homeProxy, focalEl: homeFocal };
+
+        const heroPortalTl = gsap.timeline({
+          scrollTrigger: {
+            id: "pin-home",
+            trigger: homeSection,
+            start: "top top",
+            end: "+=170%",
+            pin: true,
+            scrub: 0.9,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onEnter: () => setActiveNav("home"),
+            onEnterBack: () => setActiveNav("home"),
+            onLeave: () => {
+              hidePortalStage("home", homeFocal, false);
+              gsap.set(topbar, { opacity: 1, y: 0 });
+              autoAdvanceTo("about");
+            },
+            onLeaveBack: () => hidePortalStage("home", homeFocal, true),
+            onUpdate: (self) => {
+              if (isJumping || !self.isActive) return;
+              const info = cachedCenters.home;
+              if (!info) return;
+              if (self.progress <= 0.006) {
+                hidePortalStage("home", homeFocal, true);
+                return;
+              }
+              if (self.progress >= 0.94) {
+                hidePortalStage("home", homeFocal, false);
+                return;
+              }
+              if (homeProxy.move <= 0.004 && homeProxy.zoom <= 0.002) {
+                hidePortalStage("home", homeFocal, true);
+                return;
+              }
+              const maxMid = window.innerWidth < 768 ? 82 : 164;
+              const midFs = Math.min(
+                maxMid,
+                Math.max(info.baseFontSize * 1.25, (window.innerWidth * 0.84) / info.wordWEm)
+              );
+              const maxFs = window.innerWidth < 768 ? 1650 : 2600;
+              const fs =
+                homeProxy.zoom > 0
+                  ? midFs + (maxFs - midFs) * homeProxy.zoom
+                  : info.baseFontSize + (midFs - info.baseFontSize) * homeProxy.move;
+
+              // Center the full phrase during Phase 1 & hold, then glide anchor onto center letter during zoom
+              const phraseCenterTargetX = window.innerWidth / 2 + info.phraseShiftEm * fs;
+              const letterFocus = Math.min(1, homeProxy.zoom / 0.35);
+              const targetX = phraseCenterTargetX + (window.innerWidth / 2 - phraseCenterTargetX) * letterFocus;
+              const cx = info.startX + (targetX - info.startX) * homeProxy.move;
+              const cy = info.startY + (window.innerHeight / 2 - info.startY) * homeProxy.move;
+
+              showPortalStage("home", homeFocal, cx, cy, fs, homeProxy.fade);
+            }
+          }
+        });
+
+        pinTriggers.home = heroPortalTl.scrollTrigger;
+
+        heroPortalTl
+          .to(
+            homeSurrounding,
+            { opacity: 0, y: -24, scale: 0.96, ease: "power2.inOut", duration: 0.30 },
+            0
+          )
+          .to(
+            topbar,
+            { opacity: 0, y: -18, ease: "power2.inOut", duration: 0.24 },
+            0.04
+          )
+          // Phase 1 (0 -> 0.34): Glide full phrase cleanly to dead center on Desktop & Mobile
+          .to(
+            homeProxy,
+            { move: 1, ease: "power2.inOut", duration: 0.34 },
+            0
+          )
+          // Phase 2 (0.34 -> 0.44): Brief centered pause on "never stops."
+          .to({}, { duration: 0.10 }, 0.34)
+          // Phase 3 (0.44 -> 0.92): Smooth 4K vector plunge inside the middle letter
+          .to(
+            homeProxy,
+            { zoom: 1, ease: "power2.in", duration: 0.48 },
+            0.44
+          )
+          .to(
+            homeProxy,
+            { fade: 0, ease: "power2.in", duration: 0.12 },
+            0.84
+          )
+          // Restore topbar cleanly as zoom finishes and page shifts in 0.5s
+          .to(
+            topbar,
+            { opacity: 1, y: 0, ease: "power3.out", duration: 0.10 },
+            0.90
+          );
+
+        /* -------------------------------------------------------
+           B. SUBSEQUENT SECTIONS: STAGGERED ENTRANCES + 4K PORTALS
+           ------------------------------------------------------- */
+        const handoffSections = ["about", "events", "projects", "network", "team"];
+
+        sectionOrder.slice(1).forEach((secId) => {
+          const secEl = document.getElementById("section-" + secId);
+          if (!secEl) return;
+
+          const items = secEl.querySelectorAll(".anim-item");
+          if (items.length) {
+            const entTl = gsap.fromTo(
+              items,
+              { y: 24, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.78,
+                stagger: 0.095,
+                ease: "power3.out",
+                clearProps: "transform",
+                scrollTrigger: {
+                  trigger: secEl,
+                  start: "top 90%",
+                  toggleActions: "play none none reverse"
+                }
+              }
+            );
+            entranceTriggers[secId] = entTl;
+          }
+
+          secEl.querySelectorAll("[data-count]").forEach((numEl) => {
+            const target = parseInt(numEl.dataset.count, 10);
+            const suffix = numEl.dataset.suffix || "";
+            const obj = { val: 0 };
+            gsap.to(obj, {
+              val: target,
+              duration: 1.5,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: numEl,
+                start: "top 86%",
+                once: true
+              },
+              onUpdate: () => {
+                numEl.textContent = Math.round(obj.val) + suffix;
+              }
+            });
+          });
+
+          if (handoffSections.includes(secId)) {
+            const nextSecId = sectionOrder[sectionOrder.indexOf(secId) + 1];
+            const mm = gsap.matchMedia();
+            mm.add("(min-width: 768px)", () => {
+              const focalEl = secEl.querySelector(`[data-portal-focal="${secId}"]`);
+              const surrounding = secEl.querySelectorAll(".sec-fade");
+              const secProxy = { move: 0, zoom: 0, fade: 1 };
+              portalRefs[secId] = { proxy: secProxy, focalEl };
+
+              const handoffTl = gsap.timeline({
+                scrollTrigger: {
+                  id: "pin-" + secId,
+                  trigger: secEl,
+                  start: () => (secEl.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+                  end: "+=135%",
+                  pin: true,
+                  scrub: 0.9,
+                  anticipatePin: 1,
+                  invalidateOnRefresh: true,
+                  onEnter: () => setActiveNav(secId),
+                  onEnterBack: () => setActiveNav(secId),
+                  onLeave: () => {
+                    hidePortalStage(secId, focalEl, false);
+                    autoAdvanceTo(nextSecId);
+                  },
+                  onLeaveBack: () => hidePortalStage(secId, focalEl, true),
+                  onUpdate: (self) => {
+                    if (isJumping || !self.isActive) return;
+                    const info = cachedCenters[secId];
+                    if (!info) return;
+                    if (self.progress <= 0.24) {
+                      hidePortalStage(secId, focalEl, true);
+                      return;
+                    }
+                    if (self.progress >= 0.94) {
+                      hidePortalStage(secId, focalEl, false);
+                      return;
+                    }
+                    if (secProxy.move <= 0.004 && secProxy.zoom <= 0.002) {
+                      hidePortalStage(secId, focalEl, true);
+                      return;
+                    }
+                    const midFs = Math.min(
+                      154,
+                      Math.max(info.baseFontSize * 1.25, (window.innerWidth * 0.84) / info.wordWEm)
+                    );
+                    const maxFs = 2400;
+                    const fs =
+                      secProxy.zoom > 0
+                        ? midFs + (maxFs - midFs) * secProxy.zoom
+                        : info.baseFontSize + (midFs - info.baseFontSize) * secProxy.move;
+
+                    const phraseCenterTargetX = window.innerWidth / 2 + info.phraseShiftEm * fs;
+                    const letterFocus = Math.min(1, secProxy.zoom / 0.35);
+                    const targetX = phraseCenterTargetX + (window.innerWidth / 2 - phraseCenterTargetX) * letterFocus;
+                    const cx = info.startX + (targetX - info.startX) * secProxy.move;
+                    const cy = info.startY + (window.innerHeight / 2 - info.startY) * secProxy.move;
+                    showPortalStage(secId, focalEl, cx, cy, fs, secProxy.fade);
+                  }
+                }
+              });
+
+              pinTriggers[secId] = handoffTl.scrollTrigger;
+
+              handoffTl
+                .to({}, { duration: 0.26 })
+                .to(
+                  surrounding,
+                  { opacity: 0, y: -22, scale: 0.97, ease: "power2.inOut", duration: 0.24 },
+                  0.26
+                )
+                .to(
+                  secProxy,
+                  { move: 1, ease: "power2.inOut", duration: 0.26 },
+                  0.26
+                )
+                .to({}, { duration: 0.08 }, 0.52)
+                .to(
+                  secProxy,
+                  { zoom: 1, ease: "power2.in", duration: 0.34 },
+                  0.60
+                )
+                .to(
+                  secProxy,
+                  { fade: 0, ease: "power2.in", duration: 0.12 },
+                  0.84
+                );
+
+              return () => {
+                delete pinTriggers[secId];
+                delete portalRefs[secId];
+              };
+            });
+
+            mm.add("(max-width: 767px)", () => {
+              ScrollTrigger.create({
+                id: "spy-" + secId,
+                trigger: secEl,
+                start: "top 45%",
+                end: "bottom 45%",
+                onEnter: () => setActiveNav(secId),
+                onEnterBack: () => setActiveNav(secId)
+              });
+            });
+          } else {
+            ScrollTrigger.create({
+              id: "spy-" + secId,
+              trigger: secEl,
+              start: "top 45%",
+              end: "bottom 45%",
+              onEnter: () => setActiveNav(secId),
+              onEnterBack: () => setActiveNav(secId)
+            });
+          }
+        });
+      }
+
+      /* =========================================================
+         NAV CLICK BRUTALIST SWAP TRANSITION + SCROLL SYNC
+         ========================================================= */
+      function getTargetScrollY(sectionId) {
+        const el = document.getElementById("section-" + sectionId);
+        if (!el) return 0;
+        const container = el.parentElement && el.parentElement.classList.contains("pin-spacer")
+          ? el.parentElement
+          : el;
+        return container.offsetTop;
+      }
+
+      function jumpToSection(sectionId) {
+        const targetEl = document.getElementById("section-" + sectionId);
+        if (!targetEl || state.isSwapping) return;
+        cancelAutoAdvance();
+
+        // Close mobile drawer if open
+        const nav = document.getElementById("main-nav");
+        nav.classList.remove("open");
+        document.getElementById("mobile-menu-toggle").setAttribute("aria-expanded", "false");
+
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced || !window.gsap) {
+          window.scrollTo(0, getTargetScrollY(sectionId));
+          setActiveNav(sectionId);
+          return;
+        }
+
+        state.isSwapping = true;
+        const shutter = document.getElementById("swap-shutter");
+        const orangeLayer = document.getElementById("shutter-orange");
+        const blackLayer = document.getElementById("shutter-black");
+        const destLabel = document.getElementById("shutter-dest");
+        const tagLabel = document.getElementById("shutter-tag");
+
+        destLabel.textContent = sectionId.toUpperCase();
+        tagLabel.textContent = `JUMP_VECTOR // #${sectionId.toUpperCase()}`;
+        shutter.classList.add("active");
+
+        // Ensure topbar is visible after jumping out of Hero portal mid-scroll
+        gsap.set("#topbar", { opacity: 1, y: 0 });
+
+        const swapTl = gsap.timeline({
+          onComplete: () => {
+            shutter.classList.remove("active");
+            state.isSwapping = false;
+          }
+        });
+
+        const readout = shutter.querySelector(".shutter-readout");
+
+        swapTl
+          // 1. Deliberate layered brutalist wipe UP across screen (orange leads black)
+          .fromTo(orangeLayer, { y: "100%" }, { y: "0%", duration: 0.36, ease: "power3.out" })
+          .fromTo(blackLayer, { y: "100%" }, { y: "0%", duration: 0.40, ease: "power3.out" }, 0.09)
+          .fromTo(readout, { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, 0.26)
+          // 2. While covered, jump cleanly to target section & sync ScrollTrigger
+          .add(() => {
+            isJumping = true;
+            const destY = getTargetScrollY(sectionId);
+            window.scrollTo(0, destY);
+            setActiveNav(sectionId);
+
+            // Force target section's staggered items visible immediately upon landing
+            const entTl = entranceTriggers[sectionId];
+            if (entTl) entTl.progress(1);
+
+            if (window.ScrollTrigger) {
+              ScrollTrigger.refresh();
+              ScrollTrigger.update();
+              // Kill any active scrub interpolation and snap timelines synchronously
+              ScrollTrigger.getAll().forEach((st) => {
+                if (st.vars && st.vars.scrub && st.animation) {
+                  const scrubTw = st.getTween && st.getTween();
+                  if (scrubTw) scrubTw.kill();
+                  st.animation.progress(st.progress);
+                }
+              });
+            }
+            resetAllPortalOverlays();
+            gsap.set("#topbar", { opacity: 1, y: 0 });
+            requestAnimationFrame(() => {
+              resetAllPortalOverlays();
+              isJumping = false;
+            });
+          })
+          // 3. Hold readout briefly, then wipe upward off screen (orange trails black)
+          .to(readout, { opacity: 0, y: -10, duration: 0.16, ease: "power2.in" }, "+=0.20")
+          .to(blackLayer, { y: "-100%", duration: 0.42, ease: "power3.inOut" }, "-=0.04")
+          .to(orangeLayer, { y: "-100%", duration: 0.42, ease: "power3.inOut" }, "-=0.30");
+      }
+
+      /* =========================================================
+         AUTH HEADER, MODALS & TOASTS
+         ========================================================= */
+      function updateAuthHeader() {
+        const container = document.getElementById("nav-auth-actions");
+        if (state.memberUser) {
+          container.innerHTML = `
+            <button class="btn btn-sm btn-light" id="btn-member-badge" title="Click to sign out">
+              [${state.memberUser.handle}]
+            </button>
+            <button class="btn btn-sm btn-orange" id="btn-join-club">Join Club</button>
+          `;
+        } else {
+          container.innerHTML = `
+            <button class="btn btn-sm btn-light" id="btn-member-login">Member Login</button>
+            <button class="btn btn-sm btn-orange" id="btn-join-club">Join Club</button>
+          `;
+        }
+      }
+
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      const modalBox = document.getElementById("modal-box");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+
+      function openModal(title, bodyHtml, wide = false) {
+        modalTitle.innerHTML = title;
+        modalBody.innerHTML = bodyHtml;
+        modalBox.classList.toggle("wide", wide);
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+      }
+
+      function showToast(msg) {
+        const root = document.getElementById("toast-root");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        root.appendChild(el);
+        if (window.gsap) {
+          gsap.fromTo(el, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: "power3.out" });
+        }
+        setTimeout(() => el.remove(), 3600);
+      }
+
+      function openLoginModal() {
+        openModal(
+          "MEMBER LOGIN // AUTH",
+          `
+            <form id="form-login">
+              <div class="form-group">
+                <label class="form-label" for="login-email">Campus Email or Member Handle</label>
+                <input class="form-input" id="login-email" type="text" placeholder="alex.chen@university.edu" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="login-key">Lab Access Key</label>
+                <input class="form-input" id="login-key" type="password" placeholder="••••••••••••" required />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;">
+                <span style="font-size:0.78rem;color:#444;">LAB_3 BADGE SYNC ENABLED</span>
+                <button type="submit" class="btn btn-orange">Authenticate &rarr;</button>
+              </div>
+            </form>
+          `
+        );
+      }
+
+      function openJoinClubModal(modeTitle = "JOIN TECHNOVATION // APPLICATION") {
+        openModal(
+          modeTitle,
+          `
+            <form id="form-join">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="join-name">Full Name</label>
+                  <input class="form-input" id="join-name" type="text" placeholder="Jordan Taylor" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="join-email">Campus Email</label>
+                  <input class="form-input" id="join-email" type="email" placeholder="jtaylor@university.edu" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="join-track">Primary Build Track</label>
+                  <select class="form-select" id="join-track">
+                    <option value="SYSTEMS / CS">Systems &amp; Full-Stack</option>
+                    <option value="HARDWARE / ECE">Hardware &amp; Robotics</option>
+                    <option value="AI / DATA">Applied AI &amp; Data</option>
+                    <option value="PRODUCT / OPS">Design &amp; Events Ops</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="join-github">GitHub / Portfolio URL</label>
+                  <input class="form-input" id="join-github" type="text" placeholder="github.com/username" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="join-pitch">What do you want to ship this semester?</label>
+                <textarea class="form-textarea" id="join-pitch" rows="3" placeholder="Autonomous sensor node, distributed compiler, campus CLI tool..." required></textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:12px;">
+                <button type="submit" class="btn btn-orange">Submit Application &rarr;</button>
+              </div>
+            </form>
+          `
+        );
+      }
+
+      function openRSVPModal(eventId) {
+        const ev = state.events.find((e) => e.id === eventId);
+        if (!ev) return;
+        openModal(
+          `RSVP // ${ev.date}`,
+          `
+            <div style="border:2.5px solid #0A0A0A;background:#ECEBE7;padding:14px;margin-bottom:18px;">
+              <div class="card-title" style="font-size:1.5rem;">${ev.title}</div>
+              <div style="font-size:0.84rem;margin-top:6px;">LOCATION: <strong>${ev.location}</strong></div>
+              <p style="font-size:0.84rem;margin-top:8px;line-height:1.5;color:#2B2B2B;">${ev.summary}</p>
+            </div>
+            <form id="form-rsvp" data-event-id="${ev.id}">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="rsvp-name">Builder Name</label>
+                  <input class="form-input" id="rsvp-name" type="text" placeholder="Your name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rsvp-email">Campus Email</label>
+                  <input class="form-input" id="rsvp-email" type="email" placeholder="you@university.edu" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rsvp-role">Team / Track Preference</label>
+                <select class="form-select" id="rsvp-role">
+                  <option>Hardware / Embedded</option>
+                  <option>Full-Stack / Systems</option>
+                  <option>AI / ML Models</option>
+                  <option>Looking for a Team</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-orange">Confirm Seat &rarr;</button>
+              </div>
+            </form>
+          `
+        );
+      }
+
+      function openSubmitProjectModal() {
+        openModal(
+          "SUBMIT PROJECT // REPO INTAKE",
+          `
+            <form id="form-submit-project">
+              <div class="form-group">
+                <label class="form-label" for="proj-title">Project Title</label>
+                <input class="form-input" id="proj-title" type="text" placeholder="SOLAR TELEMETRY NODE" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="proj-tags">3 Bracket Tags (comma-separated)</label>
+                  <input class="form-input" id="proj-tags" type="text" placeholder="HARDWARE, RUST, LORA" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj-badge">Frame Label</label>
+                  <input class="form-input" id="proj-badge" type="text" placeholder="Telemetry prototype" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="proj-desc">Short Technical Summary</label>
+                <textarea class="form-textarea" id="proj-desc" rows="3" placeholder="Describe architecture, stack, and live demo status." required></textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-orange">Publish to Showcase &rarr;</button>
+              </div>
+            </form>
+          `
+        );
+      }
+
+      function openProjectModal(projectId) {
+        const proj = state.projects.find((p) => p.id === projectId);
+        if (!proj) return;
+        openModal(
+          `REPO SPEC // ${proj.title}`,
+          `
+            <div class="tag-row" style="margin-bottom:12px;">${proj.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+            <p style="font-size:0.92rem;line-height:1.55;margin-bottom:16px;">${proj.description}</p>
+            <div class="directory-item"><div><strong>STACK:</strong> ${proj.stack}</div></div>
+            <div class="directory-item"><div><strong>SQUAD:</strong> ${proj.team}</div></div>
+            <div class="directory-item"><div><strong>REPOSITORY:</strong> <code>${proj.repo}</code></div></div>
+            <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:18px;">
+              <button class="btn btn-orange" id="btn-copy-repo" data-repo="${proj.repo}">Copy Git Clone URL &rarr;</button>
+            </div>
+          `,
+          true
+        );
+      }
+
+      function renderAlumniList(query) {
+        const q = query.trim().toLowerCase();
+        const matches = state.alumni.filter(
+          (a) =>
+            !q ||
+            a.name.toLowerCase().includes(q) ||
+            a.role.toLowerCase().includes(q) ||
+            a.focus.toLowerCase().includes(q) ||
+            a.tags.join(" ").toLowerCase().includes(q)
+        );
+        if (!matches.length) {
+          return `<div class="directory-item">No matching alumni found for "${query}".</div>`;
+        }
+        return matches
+          .map(
+            (a) => `
+          <div class="directory-item">
+            <div>
+              <strong>${a.name}</strong> &mdash; ${a.role}
+              <div style="font-size:0.78rem;color:#444;margin-top:4px;">${a.focus} &bull; ${a.tags.map((t) => `[${t}]`).join(" ")}</div>
+            </div>
+            <button class="btn btn-sm btn-muted" data-ping-alumni="${a.name}">Request Intro &rarr;</button>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function openNetworkModal(networkId) {
+        if (networkId === "net-alumni") {
+          openModal(
+            "ALUMNI DIRECTORY // SEARCHABLE",
+            `
+              <div class="form-group">
+                <label class="form-label" for="alumni-search">Filter by Name, Company, or Stack</label>
+                <input class="form-input" id="alumni-search" type="text" placeholder="Try: Rust, Modal, Hardware, Vercel..." />
+              </div>
+              <div id="alumni-results">${renderAlumniList("")}</div>
+            `,
+            true
+          );
+        } else if (networkId === "net-mentors") {
+          openModal(
+            "1:1 MENTORSHIP // OFFICE HOURS",
+            `
+              <p style="font-size:0.86rem;margin-bottom:16px;">Book a 30-minute architecture review or career check-in with senior leads:</p>
+              ${state.mentors
+                .map(
+                  (m) => `
+                <div class="directory-item">
+                  <div>
+                    <strong>${m.name}</strong> &mdash; ${m.topic}
+                    <div style="font-size:0.78rem;color:#555;margin-top:4px;">${m.slot}</div>
+                  </div>
+                  <button class="btn btn-sm btn-orange" data-book-mentor="${m.name}">Book Slot &rarr;</button>
+                </div>
+              `
+                )
+                .join("")}
+            `,
+            true
+          );
+        } else {
+          openModal(
+            "CAMPUS PARTNERS // LAB & COMPUTE",
+            `
+              <p style="font-size:0.86rem;margin-bottom:16px;">Active institutional and industry lab partners supporting Technovation members:</p>
+              ${state.partners
+                .map(
+                  (p) => `
+                <div class="directory-item">
+                  <div>
+                    <span style="font-weight:700;color:#FF4D00;">${p.tag}</span> <strong>${p.org}</strong>
+                    <div style="font-size:0.82rem;margin-top:4px;">${p.offer}</div>
+                  </div>
+                  <button class="btn btn-sm btn-light" data-action="open-join">Apply via Club &rarr;</button>
+                </div>
+              `
+                )
+                .join("")}
+            `,
+            true
+          );
+        }
+      }
+
+      function openMemberBioModal(memberId) {
+        const m = state.team.find((t) => t.id === memberId);
+        if (!m) return;
+        openModal(
+          `CREW DOSSIER // ${m.name}`,
+          `
+            <div class="bio-modal-grid">
+              <div>${renderICFrame({ innerSVG: scenePortrait(m.portrait), square: true })}</div>
+              <div>
+                <div class="tag-row">${m.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+                <h3 class="card-title" style="margin-top:8px;">${m.name}</h3>
+                <div style="font-size:0.8rem;color:#555;margin:4px 0 12px;">${m.year} &bull; ${m.handle}</div>
+                <p style="font-size:0.88rem;line-height:1.55;">${m.bio}</p>
+              </div>
+            </div>
+          `,
+          true
+        );
+      }
+
+      function openLegacyModal(legacyId) {
+        const item = state.legacy.find((l) => l.id === legacyId);
+        if (!item) return;
+        openModal(
+          `ARCHIVE // ${item.title}`,
+          `
+            <div class="tag-row" style="margin-bottom:10px;">${item.tags.map((t) => `<span>[${t}]</span>`).join("")}</div>
+            <div style="font-weight:700;font-size:0.96rem;margin-bottom:12px;">${item.subtitle}</div>
+            <p style="font-size:0.88rem;line-height:1.6;margin-bottom:18px;">${item.content}</p>
+            <div style="border-top:2px dashed #0A0A0A;padding-top:12px;font-size:0.78rem;color:#444;">
+              RECORD_ID: ${item.id.toUpperCase()} // VERIFIED IN TECHNOVATION ARCHIVE
+            </div>
+          `
+        );
+      }
+
+      /* =========================================================
+         EVENT LISTENERS & INTERACTIVE UPDATES
+         ========================================================= */
+      function refreshEventsGrid() {
+        const mount = document.getElementById("events-grid-mount");
+        if (!mount) return;
+        mount.innerHTML = renderEventCardsHtml();
+        document.querySelectorAll("#events-filter-bar [data-filter]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === state.eventFilter);
+        });
+        if (window.gsap) {
+          gsap.fromTo(
+            mount.querySelectorAll(".event-card"),
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.25, stagger: 0.06, ease: "power3.out", clearProps: "transform" }
+          );
+        }
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      function refreshProjectsGrid() {
+        const mount = document.getElementById("projects-grid-mount");
+        if (!mount) return;
+        mount.innerHTML = renderProjectCardsHtml();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      document.addEventListener("click", (e) => {
+        const navTarget = e.target.closest("[data-nav]");
+        if (navTarget) {
+          e.preventDefault();
+          jumpToSection(navTarget.dataset.nav);
+          return;
+        }
+
+        const filterBtn = e.target.closest("[data-filter]");
+        if (filterBtn) {
+          state.eventFilter = filterBtn.dataset.filter;
+          refreshEventsGrid();
+          return;
+        }
+
+        const rsvpBtn = e.target.closest("[data-rsvp-id]");
+        if (rsvpBtn) {
+          openRSVPModal(rsvpBtn.dataset.rsvpId);
+          return;
+        }
+
+        const projBtn = e.target.closest("[data-project-id]");
+        if (projBtn) {
+          openProjectModal(projBtn.dataset.projectId);
+          return;
+        }
+
+        const netBtn = e.target.closest("[data-network-id]");
+        if (netBtn) {
+          openNetworkModal(netBtn.dataset.networkId);
+          return;
+        }
+
+        const memberBtn = e.target.closest("[data-member-id]");
+        if (memberBtn) {
+          openMemberBioModal(memberBtn.dataset.memberId);
+          return;
+        }
+
+        const legacyBtn = e.target.closest("[data-legacy-id]");
+        if (legacyBtn) {
+          openLegacyModal(legacyBtn.dataset.legacyId);
+          return;
+        }
+
+        const actionTarget = e.target.closest("[data-action]");
+        if (actionTarget) {
+          const act = actionTarget.dataset.action;
+          if (act === "open-join") openJoinClubModal();
+          if (act === "open-join-team") openJoinClubModal("APPLY FOR CORE TEAM // 2026");
+          if (act === "open-submit-project") openSubmitProjectModal();
+          return;
+        }
+
+        if (e.target.closest("#btn-member-login")) {
+          openLoginModal();
+          return;
+        }
+
+        if (e.target.closest("#btn-join-club")) {
+          openJoinClubModal();
+          return;
+        }
+
+        if (e.target.closest("#btn-member-badge")) {
+          state.memberUser = null;
+          updateAuthHeader();
+          showToast("Signed out of Member Terminal.");
+          return;
+        }
+
+        const copyRepoBtn = e.target.closest("#btn-copy-repo");
+        if (copyRepoBtn) {
+          const cmd = `git clone https://${copyRepoBtn.dataset.repo}.git`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).catch(() => {});
+          }
+          showToast(`Copied: ${cmd}`);
+          return;
+        }
+
+        const bookMentor = e.target.closest("[data-book-mentor]");
+        if (bookMentor) {
+          closeModal();
+          showToast(`1:1 slot requested with ${bookMentor.dataset.bookMentor}. Check campus email.`);
+          return;
+        }
+
+        const pingAlumni = e.target.closest("[data-ping-alumni]");
+        if (pingAlumni) {
+          showToast(`Warm intro ping queued for ${pingAlumni.dataset.pingAlumni}.`);
+          return;
+        }
+
+        if (e.target === modalBackdrop || e.target.closest("#modal-close-btn")) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "alumni-search") {
+          const out = document.getElementById("alumni-results");
+          if (out) out.innerHTML = renderAlumniList(e.target.value);
+        }
+      });
+
+      document.addEventListener("submit", (e) => {
+        if (e.target.id === "form-login") {
+          e.preventDefault();
+          const email = document.getElementById("login-email").value.trim();
+          const handle = "@" + email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 12);
+          state.memberUser = { handle: handle || "@member", email };
+          updateAuthHeader();
+          closeModal();
+          showToast(`Authenticated as ${state.memberUser.handle}. Lab access active.`);
+        } else if (e.target.id === "form-join") {
+          e.preventDefault();
+          const name = document.getElementById("join-name").value.trim();
+          const track = document.getElementById("join-track").value;
+          closeModal();
+          showToast(`Application received for ${name} [${track}]. Welcome to Technovation!`);
+        } else if (e.target.id === "form-rsvp") {
+          e.preventDefault();
+          const eventId = e.target.dataset.eventId;
+          const ev = state.events.find((item) => item.id === eventId);
+          state.rsvpedEventIds.add(eventId);
+          closeModal();
+          refreshEventsGrid();
+          showToast(`Seat confirmed for ${ev ? ev.title : "event"}!`);
+        } else if (e.target.id === "form-submit-project") {
+          e.preventDefault();
+          const title = document.getElementById("proj-title").value.trim().toUpperCase();
+          const tags = document
+            .getElementById("proj-tags")
+            .value.split(",")
+            .map((s) => s.trim().toUpperCase())
+            .filter(Boolean)
+            .slice(0, 3);
+          const badge = document.getElementById("proj-badge").value.trim();
+          const desc = document.getElementById("proj-desc").value.trim();
+
+          state.projects.push({
+            id: "proj-" + (state.projects.length + 1),
+            title,
+            tags: tags.length ? tags : ["SHIPPED", "LAB"],
+            badge,
+            featured: false,
+            scene: "meshnet",
+            repo: "github.com/technovation-club/" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            stack: tags.join(", "),
+            team: "Member Submission Squad",
+            description: desc
+          });
+          closeModal();
+          refreshProjectsGrid();
+          showToast(`Published "${title}" to Shipped Projects!`);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+          closeModal();
+        }
+      });
+
+      document.getElementById("mobile-menu-toggle").addEventListener("click", () => {
+        const nav = document.getElementById("main-nav");
+        const isOpen = nav.classList.toggle("open");
+        document.getElementById("mobile-menu-toggle").setAttribute("aria-expanded", String(isOpen));
+      });
+
+      /* =========================================================
+         BOOT FULL-PAGE EXPERIENCE
+         ========================================================= */
+      document.getElementById("sections-root").innerHTML = renderAllSections();
+      initAnimations();
+    })();
+  </script>
+</body>
+</html>
