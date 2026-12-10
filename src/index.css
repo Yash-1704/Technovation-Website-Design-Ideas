@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #0d0818;
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor input,
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor select {
+    cursor: none !important;
+  }
+}
+
+#root > div {
+  isolation: isolate;
+  background-color: transparent;
+}
+
+.network-background-canvas {
+  opacity: 0.64;
+  background-image:
+    radial-gradient(ellipse at 16% 24%, rgba(139, 92, 246, 0.42), transparent 42%),
+    radial-gradient(ellipse at 84% 24%, rgba(0, 229, 255, 0.3), transparent 40%),
+    radial-gradient(ellipse at 78% 78%, rgba(139, 92, 246, 0.36), transparent 42%),
+    radial-gradient(ellipse at 18% 82%, rgba(236, 72, 153, 0.21), transparent 38%),
+    linear-gradient(rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%238B5CF6' stroke-width='1'%3E%3Cpath opacity='.3' d='M0 180h180v90h105l48 48h125m-458 90h220l45 45h115m1325-280h-180v100h-90l-55 55h-140m465 180h-205l-58 58h-120'/%3E%3Cpath opacity='.24' stroke='%238B5CF6' d='M110 1000V820l85-85h120m310 265V890l70-70h145m650 180V815l-90-90h-120M960 0v115l-70 70h-90'/%3E%3Cpath opacity='.42' stroke='%2300E5FF' d='M210 420l55 24v62c0 52-32 89-55 103-23-14-55-51-55-103v-62zm1180 190l48 21v53c0 45-28 77-48 89-20-12-48-44-48-89v-53z'/%3E%3Cpath opacity='.38' stroke='%23A855F7' d='M1260 235v-16a19 19 0 0 1 38 0v16m-44 0h50v42h-50zm25 14v12m-146 458v-14a17 17 0 0 1 34 0v14m-40 0h46v38h-46z'/%3E%3Ccircle cx='338' cy='366' r='4'/%3E%3Ccircle cx='650' cy='930' r='4'/%3E%3Ccircle cx='1110' cy='185' r='4'/%3E%3Ccircle cx='1270' cy='725' r='4'/%3E%3C/g%3E%3Cg fill='%2300E5FF' font-family='monospace' font-size='11' opacity='.2'%3E%3Ctext x='90' y='610'%3E0x7F%20encrypted%3C/text%3E%3Ctext x='1270' y='420'%3ESECURE_NODE%3C/text%3E%3Ctext x='990' y='890'%3E10110100%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size:
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    180% 180%,
+    72px 72px,
+    72px 72px,
+    100% 100%;
+  background-position:
+    0% 0%,
+    100% 20%,
+    100% 100%,
+    0% 100%,
+    0 0,
+    0 0,
+    0 0;
+  animation: ambientDrift 36s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDrift {
+  to {
+    background-position:
+      100% 50%,
+      0% 70%,
+      0% 50%,
+      100% 40%,
+      0 0,
+      0 0,
+      0 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .network-background-canvas {
+    opacity: 0.52;
+    background-size:
+      220% 220%,
+      220% 220%,
+      220% 220%,
+      220% 220%,
+      88px 88px,
+      88px 88px,
+      160% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-background-canvas {
+    animation: none;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0818;
+}
+::-webkit-scrollbar-thumb {
+  background: #0e1e38;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00f0ff;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseSignal {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.animate-signal-bar {
+  animation: pulseSignal 1.1s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.4s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Hexagon geometry */
+.hex-clip {
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+/* 3D Flip Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Hide scrollbar on horizontal reels while staying scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
