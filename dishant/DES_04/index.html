@@ -1,0 +1,3585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>club.2026 — Layered Typewriter Intro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --paper-bond: #f3ecde;
+      --paper-edge: #dfd5c2;
+      --ink: #1b1815;
+      --ink-muted: #5a5045;
+      --accent-orange: #df5a12;
+      --accent-orange-soft: rgba(223, 90, 18, 0.14);
+      --studio-gray: #dcdcdc;
+      --paper-card-bg: rgba(255, 252, 245, 0.65);
+      --paper-rule-color: rgba(27, 24, 21, 0.45);
+      --paper-pattern:
+        url('assets/paper-page.png') center / 100% 100% no-repeat;
+      --backdrop-pattern: none;
+      --font-mono: 'IBM Plex Mono', 'Courier Prime', monospace;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    }
+
+    :root:not([data-page-type]) .paper-header,
+    :root:not([data-page-type]) .paper-footer {
+      visibility: hidden;
+    }
+
+    :root[data-page-type='bond'] {
+      --paper-bond: #f4ebd8;
+      --paper-edge: #dfd0b4;
+      --ink: #1b1815;
+      --ink-muted: #5a5045;
+      --paper-card-bg: rgba(255, 252, 245, 0.65);
+      --paper-rule-color: rgba(27, 24, 21, 0.45);
+      --paper-pattern:
+        linear-gradient(90deg, transparent 0, transparent 34px, rgba(223, 90, 18, 0.24) 34px, rgba(223, 90, 18, 0.24) 35px, transparent 35px),
+        repeating-linear-gradient(
+          0deg,
+          rgba(110, 86, 54, 0.04) 0px,
+          rgba(110, 86, 54, 0.04) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      --backdrop-pattern:
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 96, 62, 0.025) 0px,
+          rgba(120, 96, 62, 0.025) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+    }
+
+    :root[data-page-type='white'] {
+      --paper-bond: #fcfbf8;
+      --paper-edge: #dcd9d0;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --paper-card-bg: rgba(255, 255, 255, 0.85);
+      --paper-rule-color: rgba(24, 24, 27, 0.35);
+      --paper-pattern:
+        repeating-linear-gradient(
+          0deg,
+          rgba(24, 24, 27, 0.035) 0px,
+          rgba(24, 24, 27, 0.035) 1px,
+          transparent 1px,
+          transparent 26px
+        );
+      --backdrop-pattern:
+        repeating-linear-gradient(
+          0deg,
+          rgba(24, 24, 27, 0.025) 0px,
+          rgba(24, 24, 27, 0.025) 1px,
+          transparent 1px,
+          transparent 26px
+        );
+    }
+
+    :root[data-page-type='legal'] {
+      --paper-bond: #fbf0a8;
+      --paper-edge: #e2d178;
+      --ink: #1e2330;
+      --ink-muted: #525866;
+      --paper-card-bg: rgba(255, 249, 206, 0.72);
+      --paper-rule-color: rgba(30, 35, 48, 0.35);
+      --paper-pattern:
+        linear-gradient(90deg, transparent 0, transparent 32px, rgba(204, 58, 58, 0.34) 32px, rgba(204, 58, 58, 0.34) 33px, transparent 33px, transparent 36px, rgba(204, 58, 58, 0.34) 36px, rgba(204, 58, 58, 0.34) 37px, transparent 37px),
+        repeating-linear-gradient(
+          0deg,
+          rgba(54, 118, 186, 0.16) 0px,
+          rgba(54, 118, 186, 0.16) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      --backdrop-pattern:
+        repeating-linear-gradient(
+          0deg,
+          rgba(54, 118, 186, 0.12) 0px,
+          rgba(54, 118, 186, 0.12) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+    }
+
+    :root[data-page-type='grid'] {
+      --paper-bond: #edf5fc;
+      --paper-edge: #c1d6ea;
+      --ink: #102a43;
+      --ink-muted: #486581;
+      --paper-card-bg: rgba(255, 255, 255, 0.72);
+      --paper-rule-color: rgba(16, 42, 67, 0.35);
+      --paper-pattern:
+        repeating-linear-gradient(
+          90deg,
+          rgba(38, 115, 184, 0.11) 0px,
+          rgba(38, 115, 184, 0.11) 1px,
+          transparent 1px,
+          transparent 20px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(38, 115, 184, 0.11) 0px,
+          rgba(38, 115, 184, 0.11) 1px,
+          transparent 1px,
+          transparent 20px
+        );
+      --backdrop-pattern:
+        repeating-linear-gradient(
+          90deg,
+          rgba(38, 115, 184, 0.08) 0px,
+          rgba(38, 115, 184, 0.08) 1px,
+          transparent 1px,
+          transparent 20px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(38, 115, 184, 0.08) 0px,
+          rgba(38, 115, 184, 0.08) 1px,
+          transparent 1px,
+          transparent 20px
+        );
+    }
+
+    :root[data-page-type='carbon'] {
+      --paper-bond: #211f1d;
+      --paper-edge: #3a3530;
+      --ink: #f3ead8;
+      --ink-muted: #b8ad9d;
+      --paper-card-bg: rgba(42, 39, 36, 0.78);
+      --paper-rule-color: rgba(243, 234, 216, 0.32);
+      --paper-pattern:
+        linear-gradient(90deg, transparent 0, transparent 34px, rgba(223, 90, 18, 0.4) 34px, rgba(223, 90, 18, 0.4) 35px, transparent 35px),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      --backdrop-pattern:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: auto;
+      background: var(--paper-bond);
+      color: var(--ink);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #e7dfd1;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Floating HUD (Sound Toggle Only) */
+    .hud {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 60;
+    }
+
+    .hud-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      border: 1px solid rgba(27, 24, 21, 0.22);
+      background: rgba(243, 236, 222, 0.72);
+      color: var(--ink);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(27, 24, 21, 0.14);
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--accent-orange);
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .hud-btn[aria-pressed='true'] {
+      background: var(--accent-orange);
+      border-color: #b44306;
+      color: #fffaf4;
+    }
+
+    /* Scroll Track & Sticky Stage */
+    .intro-track {
+      position: relative;
+      height: 460vh;
+      background: #e7dfd1;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e7dfd1;
+    }
+
+    /* Warm textured desk wash */
+    .stage-warmth {
+      position: absolute;
+      inset: 0;
+      background:
+        url('assets/grain.png') repeat,
+        #e7dfd1;
+      opacity: 1;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Full-viewport bond paper backdrop for seamless transition to main site */
+    .paper-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        url('assets/grain.png') repeat,
+        #f5efe5;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      z-index: 6;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Scattered archival paper props locked to the typewriter coordinate box */
+    .desk-props {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(940px, 118vw);
+      aspect-ratio: 1600 / 960;
+      z-index: 1;
+      pointer-events: none;
+      transform-origin: 50% 50%;
+      transform: translate3d(-50%, -54%, 0) scale(0.5);
+      will-change: transform, opacity;
+    }
+
+    .desk-prop {
+      position: absolute;
+      height: auto;
+      filter: drop-shadow(-8px 12px 14px rgba(24, 18, 12, 0.24));
+      user-select: none;
+    }
+
+    .desk-prop--ribbon-l {
+      width: 13%;
+      left: 10%;
+      top: 58%;
+      transform: rotate(-22deg);
+    }
+
+    .desk-prop--ribbon-r {
+      width: 12.5%;
+      right: 10%;
+      top: 59%;
+      transform: scaleX(-1) rotate(20deg);
+    }
+
+    .desk-prop--spool {
+      width: 8%;
+      right: 12%;
+      bottom: 8%;
+      z-index: 2;
+      transform: rotate(8deg);
+    }
+
+    .desk-prop--key-a1 {
+      width: 6%;
+      left: 20%;
+      top: 4%;
+      transform: rotate(-16deg);
+    }
+
+    .desk-prop--key-z {
+      width: 5.5%;
+      left: 16%;
+      bottom: 4%;
+      transform: rotate(14deg);
+    }
+
+    .desk-prop--key-amp {
+      width: 5%;
+      right: 13%;
+      top: 6%;
+      transform: rotate(-10deg);
+    }
+
+    .desk-prop--ink {
+      width: 7%;
+      left: 9%;
+      bottom: 4%;
+      opacity: 0.78;
+      filter: none;
+    }
+
+    /* Background Angry Stickmen Tug-of-War Rope Stabilization */
+    .code-war {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(1140px, 94vw);
+      height: auto;
+      transform: translate3d(-50%, -52%, 0);
+      z-index: 1;
+      pointer-events: none;
+      will-change: transform, opacity;
+      opacity: 0.95;
+    }
+
+    .cw-puller-l {
+      transform-origin: 185px 275px;
+      animation: cw-heave-l 2.2s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+    }
+
+    .cw-puller-r {
+      transform-origin: 1015px 275px;
+      animation: cw-heave-r 2.2s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+    }
+
+    .cw-rope-l,
+    .cw-rope-r {
+      animation: cw-rope-vibe 0.28s linear infinite;
+    }
+
+    .cw-strain {
+      animation: cw-strain-flash 0.55s ease-in-out infinite alternate;
+    }
+
+    .cw-sweat-l {
+      animation: cw-sweat-drop-l 1.1s ease-out infinite;
+    }
+
+    .cw-sweat-r {
+      animation: cw-sweat-drop-r 1.1s ease-out infinite 0.45s;
+    }
+
+    .cw-skid-l {
+      transform-origin: 225px 290px;
+      animation: cw-skid-pulse 2.2s ease-out infinite;
+    }
+
+    .cw-skid-r {
+      transform-origin: 975px 290px;
+      animation: cw-skid-pulse 2.2s ease-out infinite 1.1s;
+    }
+
+    @keyframes cw-heave-l {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(-11px, 3px) rotate(-5deg); }
+      55% { transform: translate(-13px, 4px) rotate(-6deg); }
+      80% { transform: translate(3px, -1px) rotate(1.5deg); }
+    }
+
+    @keyframes cw-heave-r {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(3px, -1px) rotate(-1.5deg); }
+      55% { transform: translate(11px, 3px) rotate(5deg); }
+      85% { transform: translate(13px, 4px) rotate(6deg); }
+    }
+
+    @keyframes cw-rope-vibe {
+      0%, 100% { transform: translateY(0); }
+      25% { transform: translateY(-0.9px); }
+      75% { transform: translateY(0.9px); }
+    }
+
+    @keyframes cw-strain-flash {
+      0% { opacity: 0.35; }
+      100% { opacity: 0.95; }
+    }
+
+    @keyframes cw-sweat-drop-l {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translate(-16px, -18px) scale(1.05); opacity: 0; }
+    }
+
+    @keyframes cw-sweat-drop-r {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translate(16px, -18px) scale(1.05); opacity: 0; }
+    }
+
+    @keyframes cw-skid-pulse {
+      0%, 100% { opacity: 0.25; transform: scaleX(0.8); }
+      45% { opacity: 0.85; transform: scaleX(1.25); }
+    }
+
+    .typewriter-assembly.is-tugging {
+      animation: cw-micro-tug 2.2s ease-in-out infinite;
+    }
+
+    @keyframes cw-micro-tug {
+      0%, 100% { left: 0px; }
+      45% { left: -2.2px; }
+      75% { left: 2.2px; }
+    }
+
+    @media (max-width: 768px) {
+      .hud { top: 14px; right: 14px; }
+      .code-war { width: 98vw; }
+      .edge-margin-note {
+        left: 16px;
+        bottom: 16px;
+        font-size: 11px;
+      }
+      .edge-note-brand { font-size: 16px; }
+    }
+
+    .edge-margin-note {
+      position: fixed;
+      left: 26px;
+      bottom: 24px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 55;
+      transition: opacity 0.25s ease;
+    }
+
+    .edge-note-brand {
+      display: block;
+      font-size: 19px;
+      line-height: 1.1;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+
+    /* Typewriter + Paper Assembly (Zooms from medium-framed shot -> full hero) */
+    .typewriter-assembly {
+      position: relative;
+      width: min(940px, 118vw);
+      aspect-ratio: 1600 / 960;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+      transform: translate3d(0, -4vh, 0) scale(0.5);
+      user-select: none;
+      z-index: 2;
+    }
+
+    .tw-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    .tw-back { z-index: 1; }
+    .tw-front {
+      z-index: 3;
+      filter: drop-shadow(-12px 22px 26px rgba(18, 13, 8, 0.34));
+    }
+
+
+
+    /* Layer 2: Vintage Cotton-Bond Paper Sheet */
+    .paper-slot {
+      position: absolute;
+      left: 25.4%;
+      width: 49.2%;
+      bottom: 72%;
+      height: 124vh;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .paper {
+      position: relative;
+      width: 100%;
+      min-height: clamp(200px, 30vh, 280px);
+      height: auto;
+      background-color: #fbf7ee;
+      background-image:
+        /* Platen cast shadow at bottom where paper exits roller */
+        linear-gradient(0deg, rgba(18, 12, 8, 0.36) 0%, rgba(18, 12, 8, 0.1) 6%, rgba(18, 12, 8, 0) 14%),
+        /* Bright archival sheet lift so paper separates crisply from the desk */
+        linear-gradient(180deg, rgba(255, 253, 248, 0.32) 0%, rgba(255, 252, 245, 0.2) 100%),
+        var(--paper-pattern);
+      border: 1.5px solid rgba(128, 105, 76, 0.38);
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      box-shadow:
+        -12px 16px 30px rgba(18, 13, 8, 0.28),
+        0 -4px 18px rgba(24, 18, 12, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        inset 1px 0 0 rgba(255, 255, 255, 0.45),
+        inset -1px 0 0 rgba(0, 0, 0, 0.08);
+      padding: clamp(18px, 2.8vw, 32px) clamp(20px, 3.2vw, 36px) clamp(20px, 3vw, 34px) clamp(44px, 5vw, 54px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      color: var(--ink);
+      will-change: transform;
+      transform: translate3d(0, 74%, 0);
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      pointer-events: auto;
+    }
+
+    .paper::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('assets/grain.png') repeat;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .paper > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: clamp(9px, 1.05vw, 12px);
+      color: var(--ink-muted);
+      padding-bottom: 9px;
+      border-bottom: 1.5px solid var(--paper-rule-color);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .paper-stamp {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid rgba(223, 90, 18, 0.55);
+      color: var(--accent-orange);
+      font-size: 0.85em;
+      border-radius: 2px;
+    }
+
+    .paper-body {
+      flex: 0 0 auto;
+      padding: clamp(14px, 2.2vh, 24px) 0 clamp(18px, 2.6vh, 28px);
+      font-size: clamp(12.5px, 1.45vw, 17px);
+      line-height: 1.66;
+      white-space: pre-wrap;
+      text-shadow: 0 0.5px 0 rgba(27, 24, 21, 0.42), 0 0 1px rgba(27, 24, 21, 0.18);
+    }
+
+    .manifesto-lead { display: inline; margin: 0; }
+
+    .cursor {
+      display: inline-block;
+      width: 0.56em;
+      height: 1.08em;
+      vertical-align: -0.15em;
+      background: var(--accent-orange);
+      margin-left: 2px;
+      visibility: hidden;
+      animation: blink 0.9s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .paper-footer {
+      padding-top: 12px;
+      font-size: clamp(10px, 1.1vw, 12.5px);
+    }
+
+    .paper-footer-brand { font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .paper-footer-rule { border-top: 1px dashed var(--paper-rule-color); margin-bottom: 8px; }
+    .paper-footer-sub { color: var(--ink-muted); }
+
+    /* Layer 4: Physical 3D-Shaded Mechanical Keycaps */
+    .key-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .tw-badge {
+      position: absolute;
+      left: 50%;
+      top: 62.9%;
+      width: 11.4%;
+      height: 2.9%;
+      transform: translate(-50%, -50%);
+      border-radius: 2px;
+      border: 1px solid rgba(58, 44, 30, 0.72);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          rgba(0, 0, 0, 0.04) 1px,
+          rgba(0, 0, 0, 0.04) 2px
+        ),
+        linear-gradient(180deg, #ded7c8 0%, #b7ad9a 48%, #938874 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        -1px 2px 3px rgba(32, 16, 4, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(4.5px, 0.62vw, 7.5px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #1f1a16;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    .tw-badge::before,
+    .tw-badge::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: radial-gradient(circle at 35% 35%, #f5efe4 0%, #7d7363 65%, #3a332b 100%);
+      box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.5);
+    }
+
+    .tw-badge::before { left: 5px; }
+    .tw-badge::after { right: 5px; }
+
+    .tw-key {
+      position: absolute;
+      width: 3.15%;
+      height: 4.9%;
+      border: 1.5px solid #6b635b;
+      outline: 1px solid rgba(10, 8, 7, 0.72);
+      border-radius: 47% 47% 43% 43%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(6px, 0.88vw, 10px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f4ede0;
+      text-shadow:
+        0 -1px 0 rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at 66% 24%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 46% 54%, #2c2825 0%, #181513 64%, #0b0908 100%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.88),
+        0 4.5px 0 #14110f,
+        0 6px 0 #050404,
+        -2.5px 7px 6px rgba(0, 0, 0, 0.65),
+        0 9px 11px rgba(0, 0, 0, 0.42);
+      transform: translate(-50%, -50%) translateY(0);
+      transition:
+        transform 55ms cubic-bezier(0.2, 0.85, 0.25, 1),
+        box-shadow 55ms cubic-bezier(0.2, 0.85, 0.25, 1),
+        border-color 55ms ease;
+      will-change: transform;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .tw-key::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .tw-key:hover {
+      border-color: #ff9a52;
+      color: #fff8ed;
+    }
+
+    .tw-key.is-pressed {
+      transform: translate(-50%, -50%) translateY(5px);
+      border-color: var(--accent-orange);
+      color: #ffbe8f;
+      box-shadow:
+        inset 0 1px 2px rgba(255, 160, 90, 0.35),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+        0 1px 0 #090807,
+        -1px 2px 3px rgba(0, 0, 0, 0.62);
+    }
+
+    /* Editorial Scroll Cue */
+    .scroll-cue {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: opacity 0.18s ease, color 0.18s ease;
+    }
+
+    .scroll-cue-row {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 11px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(27, 24, 21, 0.35);
+      transition: border-color 0.18s ease;
+    }
+
+    .scroll-cue-ornament {
+      width: 68%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--ink-muted);
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .scroll-cue-ornament::before {
+      content: '';
+      width: 100%;
+      height: 1px;
+      background: rgba(27, 24, 21, 0.22);
+    }
+
+    .scroll-cue:hover .scroll-cue-row {
+      border-bottom-color: var(--accent-orange);
+    }
+
+    .scroll-cue-serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(28px, 3.2vw, 36px);
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+
+    .scroll-cue-mono {
+      font-family: var(--font-mono);
+      font-size: clamp(12.5px, 1.35vw, 15px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .scroll-cue:hover {
+      border-bottom-color: var(--accent-orange);
+    }
+
+    .scroll-cue:hover .scroll-cue-mono {
+      color: var(--ink);
+    }
+
+    .scroll-arrow {
+      font-size: 14px;
+      color: var(--accent-orange);
+      animation: bob 1.6s ease-in-out infinite;
+    }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+    /* Main Site Section — Technovation 2026 Homepage (reveals in-place after paper zoom) */
+    .main-site {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      background:
+        url('assets/grain.png') repeat,
+        #f5efe5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 26px clamp(20px, 3.6vw, 48px) 0;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: #23211f;
+      box-sizing: border-box;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .main-site .tv-nav,
+    .main-site .tv-wordmark-wrap,
+    .main-site .tv-circle-cta,
+    .main-site .tv-intro-copy-col,
+    .main-site .tv-banner-wrap {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.97);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .main-site.is-revealed .tv-nav {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0.04s;
+    }
+    .main-site.is-revealed .tv-wordmark-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0.1s;
+    }
+    .main-site.is-revealed .tv-circle-cta {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0.16s;
+    }
+    .main-site.is-revealed .tv-intro-copy-col {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0.2s;
+    }
+    .main-site.is-revealed .tv-banner-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0.24s;
+    }
+
+    @keyframes tvHandWave {
+      0%, 100% { transform: translateX(-46%) rotate(-4deg); }
+      50% { transform: translateX(-46%) rotate(5deg); }
+    }
+
+    @keyframes tvFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes tvTwinkle {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.14); }
+    }
+
+    .main-site.is-revealed .tv-peace-hand {
+      animation: tvHandWave 2.6s ease-in-out infinite;
+      transform-origin: 50% 85%;
+    }
+
+    .tv-mascot-float {
+      animation: tvFloatSlow 4.2s ease-in-out infinite;
+    }
+    .tv-mascot-float--b { animation-delay: -1.1s; animation-duration: 4.7s; }
+    .tv-mascot-float--c { animation-delay: -2.2s; animation-duration: 3.9s; }
+    .tv-mascot-float--d { animation-delay: -0.7s; animation-duration: 4.5s; }
+    .tv-mascot-float--e { animation-delay: -1.8s; animation-duration: 5.0s; }
+
+    .tv-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: tvTwinkle 2.8s ease-in-out infinite;
+    }
+    .tv-sparkle--b { animation-delay: -0.9s; }
+    .tv-sparkle--c { animation-delay: -1.7s; }
+
+    .team-section {
+      transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .team-section .team-canvas-wrap {
+      transform: scale(1.06);
+      opacity: 0.35;
+      transition:
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.7s ease;
+      will-change: transform, opacity;
+    }
+    .team-section.is-in-view .team-canvas-wrap {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .team-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: linear-gradient(180deg, rgba(251, 169, 134, 0.52) 0%, rgba(245, 239, 229, 0.88) 55%, rgba(218, 208, 192, 0.96) 100%);
+      opacity: 1;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .team-section.is-in-view::after {
+      opacity: 0;
+    }
+    .team-section:not(.is-in-view) .team-gui {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .team-section.is-in-view .team-gui {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.6s ease 0.22s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+
+    .tv-shell {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+      justify-content: space-between;
+      transform-origin: 50% 35%;
+      will-change: transform, opacity;
+    }
+
+    /* Top Nav */
+    .tv-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-right: 56px;
+    }
+
+    .tv-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tv-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .tv-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .tv-pill:active {
+      transform: translateY(0);
+    }
+
+    .tv-pill--dark {
+      background: #23211f;
+      color: #f7f3ec;
+      padding: 0 16px;
+    }
+
+    .tv-pill--dark:hover {
+      background: #36322f;
+    }
+
+    .tv-pill--icon {
+      width: 40px;
+      padding: 0;
+    }
+
+    .tv-pill--peach {
+      background: #ecd3c2;
+      color: #23211f;
+    }
+
+    .tv-pill--peach:hover {
+      background: #e5c6b1;
+    }
+
+    .tv-pill--cream {
+      background: #ebe4da;
+      color: #2e2a26;
+    }
+
+    .tv-pill--cream:hover {
+      background: #e1d8cb;
+    }
+
+    /* Hero Wordmark + Arrow */
+    .tv-hero {
+      padding: clamp(28px, 5.5vh, 64px) 0 clamp(18px, 3vh, 32px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tv-hero-row {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(18px, 3vw, 44px);
+    }
+
+    .tv-wordmark-wrap {
+      position: relative;
+      display: inline-block;
+      flex: 1 1 auto;
+      user-select: none;
+    }
+
+    .tv-wordmark {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: clamp(54px, 10.6vw, 154px);
+      line-height: 0.88;
+      letter-spacing: -0.068em;
+      color: #23211f;
+      white-space: nowrap;
+    }
+
+    .tv-letter-i {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tv-peace-hand {
+      position: absolute;
+      left: 50%;
+      top: -0.34em;
+      transform: translateX(-46%) rotate(-4deg);
+      width: 0.34em;
+      height: auto;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+    }
+
+    /* Tape / Sticker Badges */
+    .tv-tape {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.24em 0.72em;
+      background: #e87a58;
+      color: #241b16;
+      font-family: var(--font-sans);
+      font-size: clamp(10px, 1.15vw, 16px);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      box-shadow: 0 2px 6px rgba(35, 33, 31, 0.12);
+      clip-path: polygon(
+        2% 4%, 98% 0%, 99% 18%, 97% 36%, 100% 54%, 98% 76%, 99% 96%,
+        2% 100%, 0% 82%, 2% 62%, 0% 42%, 2% 22%
+      );
+      white-space: nowrap;
+    }
+
+    .tv-tape--innovation {
+      left: 7%;
+      bottom: -11%;
+      transform: rotate(-6deg);
+    }
+
+    .tv-tape--opensource {
+      left: 33%;
+      top: -6%;
+      transform: rotate(-8deg);
+    }
+
+    .tv-tape--creative {
+      left: 51.5%;
+      bottom: -9%;
+      transform: rotate(-5.5deg);
+    }
+
+    .tv-tape--year {
+      left: 81.5%;
+      bottom: -2%;
+      transform: rotate(-8deg);
+    }
+
+    /* Tactile Circular Arrow Button */
+    .tv-circle-cta {
+      flex: 0 0 auto;
+      width: clamp(74px, 8.2vw, 118px);
+      height: clamp(74px, 8.2vw, 118px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3a3734 0%, #23211f 72%);
+      border: 4px solid #3c3936;
+      box-shadow:
+        0 7px 0 #171514,
+        0 14px 28px rgba(25, 22, 19, 0.22),
+        inset 0 2px 4px rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #f7f3ec;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tv-circle-cta:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 9px 0 #171514,
+        0 18px 32px rgba(25, 22, 19, 0.26),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    }
+
+    .tv-circle-cta:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 4px 0 #171514,
+        0 8px 14px rgba(25, 22, 19, 0.2),
+        inset 0 2px 4px rgba(255, 255, 255, 0.12);
+    }
+
+    .tv-circle-cta svg {
+      width: 44%;
+      height: 44%;
+    }
+
+    /* Sub-copy + Inline CTAs aligned under right half of wordmark */
+    .tv-intro-meta {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      margin-top: clamp(24px, 4vh, 44px);
+    }
+
+    .tv-intro-copy-col {
+      grid-column: 2;
+      max-width: 390px;
+    }
+
+    .tv-intro-desc {
+      margin: 0 0 18px;
+      font-size: clamp(14px, 1.15vw, 16.5px);
+      line-height: 1.48;
+      color: #35312d;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .tv-intro-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .tv-link-plain {
+      font-size: 15px;
+      font-weight: 600;
+      color: #23211f;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      transition: opacity 0.15s ease;
+    }
+
+    .tv-link-plain:hover {
+      opacity: 0.7;
+    }
+
+    /* Bottom Peach Illustration Banner */
+    .tv-banner-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      margin: clamp(18px, 3vh, 36px) auto 0;
+      padding-top: clamp(44px, 6.5vw, 76px);
+    }
+
+    .tv-banner-bg {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 232, 148, 0.72) 0%, rgba(253, 184, 151, 0) 42%),
+        linear-gradient(180deg, #fdb998 0%, #fba986 100%);
+      border-radius: clamp(24px, 3vw, 38px) clamp(24px, 3vw, 38px) 0 0;
+      min-height: clamp(180px, 24vw, 275px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 clamp(12px, 2.5vw, 36px);
+      overflow: visible;
+    }
+
+    .tv-scene-svg {
+      width: 100%;
+      max-width: 1240px;
+      height: auto;
+      display: block;
+      margin-top: calc(clamp(44px, 6.5vw, 76px) * -1);
+      overflow: visible;
+    }
+
+    @media (max-width: 900px) {
+      .tv-hero-row {
+        gap: 16px;
+      }
+      .tv-intro-meta {
+        grid-template-columns: 1fr;
+      }
+      .tv-intro-copy-col {
+        grid-column: 1;
+        max-width: 440px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main-site {
+        padding: 18px 16px 0;
+      }
+      .tv-pill {
+        height: 32px;
+        padding: 0 11px;
+        font-size: 13px;
+      }
+      .tv-pill--icon {
+        width: 34px;
+      }
+      .tv-hero-row {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .tv-wordmark-wrap {
+        width: 100%;
+        text-align: center;
+      }
+      .tv-circle-cta {
+        margin-top: 16px;
+      }
+      .tv-banner-wrap {
+        padding-top: 32px;
+      }
+      .tv-scene-svg {
+        margin-top: -32px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .typewriter-assembly,
+      .desk-props {
+        width: 112vw;
+      }
+      .code-war {
+        width: 116vw;
+      }
+      .scroll-cue {
+        top: 18px;
+      }
+      .paper {
+        min-height: 175px;
+        height: auto;
+        padding: 12px 14px 14px 20px;
+      }
+      .paper-body {
+        flex: 0 0 auto;
+        padding: 6px 0 10px;
+        font-size: clamp(10px, 2.65vw, 13px);
+        line-height: 1.5;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-arrow, .cursor, .cw-puller-l, .cw-puller-r, .cw-rope-l, .cw-rope-r, .cw-strain, .cw-sweat-l, .cw-sweat-r, .cw-skid-l, .cw-skid-r, .typewriter-assembly.is-tugging { animation: none; }
+    }
+
+    /* ============================================================
+       MEET THE TEAM — 3D CURVED ARCHIVAL GALLERY (Three.js)
+       ============================================================ */
+    .team-section {
+      --tm-wall: #e4dcd0;
+      --tm-ink: #1b1815;
+      --tm-ink-60: rgba(27, 24, 21, 0.62);
+      --tm-ink-35: rgba(27, 24, 21, 0.32);
+      --tm-ink-15: rgba(27, 24, 21, 0.14);
+      --tm-page: #f3ecde;
+      --tm-band: #eae1d0;
+      --tm-mat: #2b231b;
+      --tm-chip-on: #df5a12;
+      --tm-chip-ink: #fffaf4;
+      --tm-u: min(calc(100vw / 1440), calc(100vh / 900));
+      --tm-w: calc(100vw / 1440);
+      --tm-serif: 'Newsreader', Georgia, serif;
+      --tm-mono: 'DM Mono', ui-monospace, monospace;
+      --tm-disp: 'Oswald', 'Arial Narrow', sans-serif;
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      background: var(--tm-wall);
+      color: var(--tm-ink);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .team-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .team-canvas-wrap.is-dragging { cursor: grabbing; }
+    .team-canvas-wrap.is-hover { cursor: pointer; }
+
+    .team-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .team-gui {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .team-gui.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .team-gui > * { pointer-events: auto; }
+
+    .team-arrows {
+      position: absolute;
+      left: calc(27 * var(--tm-u));
+      top: calc(262 * var(--tm-u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(10 * var(--tm-u));
+    }
+
+    .team-arrow-btn {
+      width: max(36px, calc(50 * var(--tm-u)));
+      height: max(36px, calc(50 * var(--tm-u)));
+      border-radius: 50%;
+      border: 1.5px solid var(--tm-ink);
+      background: transparent;
+      color: var(--tm-ink);
+      font-size: max(14px, calc(18 * var(--tm-u)));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .team-arrow-btn:hover {
+      background: var(--tm-ink);
+      color: var(--tm-wall);
+    }
+
+    .team-hint {
+      position: absolute;
+      right: calc(27 * var(--tm-u));
+      bottom: calc(229 * var(--tm-u));
+      text-align: right;
+      font-family: var(--tm-mono);
+      font-size: max(11px, calc(10 * var(--tm-u)));
+      letter-spacing: 0.12em;
+      line-height: 1.65;
+      text-transform: uppercase;
+      color: var(--tm-ink);
+      background: rgba(243, 236, 222, 0.82);
+      padding: calc(6 * var(--tm-u)) calc(12 * var(--tm-u));
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .team-toggle {
+      position: absolute;
+      right: calc(29 * var(--tm-u));
+      bottom: calc(174 * var(--tm-u));
+      display: inline-flex;
+      gap: calc(2 * var(--tm-u));
+      padding: calc(2 * var(--tm-u));
+      border: 1px solid var(--tm-ink-35);
+      border-radius: 99px;
+      background: rgba(243, 236, 222, 0.82);
+    }
+
+    .team-toggle-btn {
+      min-height: max(24px, calc(22 * var(--tm-u)));
+      padding: 0 max(12px, calc(14 * var(--tm-u)));
+      border: none;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--tm-ink);
+      font-family: var(--tm-mono);
+      font-size: max(11px, calc(9.5 * var(--tm-u)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .team-toggle-btn[aria-pressed='true'] {
+      background: var(--tm-ink);
+      color: #f3ecde;
+    }
+
+    .team-caption {
+      position: absolute;
+      left: calc(25 * var(--tm-u));
+      bottom: calc(30 * var(--tm-u));
+      pointer-events: none;
+    }
+
+    .team-caption > * { pointer-events: auto; }
+
+    .team-kicker {
+      font-family: var(--tm-mono);
+      font-size: max(11px, calc(11.5 * var(--tm-u)));
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 calc(10 * var(--tm-u)) calc(3 * var(--tm-u));
+      color: var(--tm-ink-60);
+    }
+
+    .team-headline-row {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: calc(20 * var(--tm-u));
+    }
+
+    .team-headline {
+      font-family: var(--tm-disp);
+      font-weight: 600;
+      font-size: clamp(56px, calc(135 * var(--tm-u)), 165px);
+      line-height: 0.84;
+      letter-spacing: 0.005em;
+      margin: 0;
+      white-space: nowrap;
+      transform: scaleX(0.855);
+      transform-origin: bottom left;
+      color: var(--tm-ink);
+    }
+
+    .team-roster-link {
+      min-height: 24px;
+      border: none;
+      border-bottom: 1px solid var(--tm-ink);
+      padding: 0 0 calc(2 * var(--tm-u));
+      margin-bottom: calc(8 * var(--tm-u));
+      background: transparent;
+      color: var(--tm-ink);
+      font-family: var(--tm-mono);
+      font-size: max(11px, calc(11 * var(--tm-u)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-left: calc(-14 * var(--tm-u));
+    }
+
+    .team-roster-link:hover { color: var(--tm-chip-on); border-bottom-color: var(--tm-chip-on); }
+
+    .team-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      background: var(--tm-ink);
+      color: #f3ecde;
+      font-family: var(--tm-mono);
+      font-size: max(11px, calc(10 * var(--tm-u)));
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: max(6px, calc(7 * var(--tm-u))) max(12px, calc(13 * var(--tm-u)));
+      border-radius: 99px;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    .team-pill.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* List View & Member Profile Overlay */
+    .team-list,
+    .team-page {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: var(--tm-page);
+      color: var(--tm-ink);
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .team-list.is-open,
+    .team-page.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .team-list-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: clamp(64px, 8vh, 96px) clamp(20px, 4vw, 48px) 72px;
+    }
+
+    .team-list-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .team-list-title {
+      font-family: var(--tm-disp);
+      font-weight: 600;
+      font-size: clamp(28px, 3.2vw, 42px);
+      letter-spacing: 0.02em;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .team-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .team-chip {
+      min-height: 28px;
+      padding: 0 14px;
+      border: 1px solid var(--tm-ink-35);
+      background: transparent;
+      color: var(--tm-ink);
+      font-family: var(--tm-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .team-chip[aria-pressed='true'] {
+      background: var(--tm-chip-on);
+      border-color: var(--tm-chip-on);
+      color: var(--tm-chip-ink);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 36px 28px;
+    }
+
+    .team-card {
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .team-card-frame {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #1b1822;
+      box-shadow: 0 0 0 6px var(--tm-mat);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .team-card:hover .team-card-frame { transform: translateY(-4px); }
+
+    .team-card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .team-card-name {
+      font-family: var(--tm-serif);
+      font-weight: 500;
+      font-size: 16px;
+      margin: 0 0 2px;
+    }
+
+    .team-card-role {
+      font-family: var(--tm-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--tm-ink-60);
+      margin: 0 0 4px;
+    }
+
+    .team-card-meta {
+      font-family: var(--tm-mono);
+      font-size: 11px;
+      color: var(--tm-chip-on);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .team-page-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(56px, 8vh, 92px) clamp(20px, 4vw, 48px) 64px;
+      display: grid;
+      grid-template-columns: minmax(240px, 360px) 1fr;
+      gap: clamp(28px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .team-page-portrait {
+      width: 100%;
+      aspect-ratio: 3 / 4.08;
+      background: #1b1822;
+      box-shadow: 0 0 0 10px var(--tm-mat), 0 16px 36px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .team-page-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .team-page-back {
+      min-height: 28px;
+      border: 1px solid var(--tm-ink-35);
+      background: transparent;
+      color: var(--tm-ink);
+      font-family: var(--tm-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+
+    .team-page-back:hover { border-color: var(--tm-ink); }
+
+    .team-page-name {
+      font-family: var(--tm-disp);
+      font-weight: 600;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    .team-page-role {
+      font-family: var(--tm-serif);
+      font-style: italic;
+      font-size: 20px;
+      color: var(--tm-chip-on);
+      margin: 0 0 18px;
+    }
+
+    .team-page-bio {
+      font-family: var(--tm-serif);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--tm-ink-60);
+      max-width: 54ch;
+      margin: 0 0 24px;
+    }
+
+    .team-page-meta {
+      font-family: var(--tm-mono);
+      font-size: 12px;
+      color: var(--tm-ink);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-top: 16px;
+      border-top: 1px solid var(--tm-ink-15);
+    }
+
+    @media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+      .team-section { --tm-u: 1px; --tm-w: 1px; }
+      .team-hint {
+        top: 20px;
+        bottom: auto;
+        left: 16px;
+        right: 16px;
+        text-align: left;
+        font-size: 11px;
+      }
+      .team-caption { left: 16px; bottom: 88px; }
+      .team-headline-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .team-headline { font-size: min(17vw, 13vh); white-space: normal; line-height: 0.88; }
+      .team-roster-link { margin-left: 0; }
+      .team-arrows {
+        top: auto;
+        left: 16px;
+        bottom: 24px;
+        flex-direction: row;
+        gap: 10px;
+      }
+      .team-arrow-btn { width: 44px; height: 44px; }
+      .team-toggle { right: 16px; bottom: 28px; }
+      .team-page-inner { grid-template-columns: 1fr; }
+      .team-page-portrait { max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" aria-label="Sound control">
+    <button id="soundToggle" class="hud-btn" type="button" aria-pressed="false" aria-label="Toggle sound" title="Toggle sound">
+      <i id="soundIcon" class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="edge-margin-note" id="edgeNote" aria-hidden="true">
+    <span class="edge-note-brand">techies</span>
+    field note // every keystroke <br />leaves a mark in the archive
+  </div>
+
+  <section class="intro-track" id="introTrack" aria-label="Typewriter introduction">
+    <div class="stage" id="stage">
+      <div class="stage-warmth" id="stageWarmth" aria-hidden="true"></div>
+      <svg class="code-war" id="codeWar" viewBox="0 0 1200 420" fill="none" aria-hidden="true">
+        <!-- Subtle ground sketch line & desk contact shadows for stickmen -->
+        <path d="M95 268 Q175 265 255 269 M945 269 Q1025 265 1105 268" stroke="#1b1815" stroke-opacity="0.22" stroke-width="1.3" stroke-dasharray="5 4" stroke-linecap="round" />
+        <ellipse cx="176" cy="267" rx="54" ry="6" fill="#1b1815" fill-opacity="0.14" />
+        <ellipse cx="1024" cy="267" rx="54" ry="6" fill="#1b1815" fill-opacity="0.14" />
+
+        <!-- TAUT SOLID BROWN ROPES WITH DESK CAST SHADOWS -->
+        <g class="cw-rope-l">
+          <!-- Cast shadow on desk beneath rope -->
+          <path d="M492 214 Q347 218 209 220" stroke="#1b1815" stroke-opacity="0.16" stroke-width="5.5" stroke-linecap="round" />
+          <!-- Solid brown rope -->
+          <path d="M495 198 Q350 202 212 204" stroke="#422813" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M495 198 Q350 202 212 204" stroke="#6f4623" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Rope tension vibration lines & orange strain ticks -->
+          <g class="cw-strain" stroke="#df5a12" stroke-width="1.6" stroke-linecap="round">
+            <path d="M318 189 Q344 185 370 189" opacity="0.7" />
+            <path d="M322 213 Q348 217 374 213" opacity="0.7" />
+            <line x1="292" y1="192" x2="294" y2="184" />
+            <line x1="302" y1="191" x2="306" y2="185" />
+            <line x1="295" y1="210" x2="297" y2="218" />
+          </g>
+        </g>
+
+        <g class="cw-rope-r">
+          <!-- Cast shadow on desk beneath rope -->
+          <path d="M702 214 Q847 218 985 220" stroke="#1b1815" stroke-opacity="0.16" stroke-width="5.5" stroke-linecap="round" />
+          <!-- Solid brown rope -->
+          <path d="M705 198 Q850 202 988 204" stroke="#422813" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M705 198 Q850 202 988 204" stroke="#6f4623" stroke-width="4.5" stroke-linecap="round" />
+          <g class="cw-strain" stroke="#df5a12" stroke-width="1.6" stroke-linecap="round">
+            <path d="M830 189 Q856 185 882 189" opacity="0.7" />
+            <path d="M826 213 Q852 217 878 213" opacity="0.7" />
+            <line x1="908" y1="192" x2="906" y2="184" />
+            <line x1="898" y1="191" x2="894" y2="185" />
+            <line x1="905" y1="210" x2="903" y2="218" />
+          </g>
+        </g>
+
+        <!-- Boot skid / dust marks on desk -->
+        <g class="cw-skid-l" stroke="#5a5045" stroke-width="1.4" stroke-linecap="round">
+          <path d="M214 267 L232 267 M217 263 L227 261 M154 269 L169 269" />
+        </g>
+        <g class="cw-skid-r" stroke="#5a5045" stroke-width="1.4" stroke-linecap="round">
+          <path d="M968 267 L986 267 M973 261 L983 263 M1031 269 L1046 269" />
+        </g>
+
+        <!-- LEFT ANGRY STICKMAN: Leaning hard backward left, digging heels in & pulling rope -->
+        <g class="cw-puller-l" stroke="#1b1815" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(212, 204) scale(0.74) translate(-212, -204)">
+          <!-- Stickman & trailing rope cast shadow (top-right light -> bottom-left shadow) -->
+          <g stroke="#1b1815" stroke-opacity="0.14" fill="none">
+            <path d="M174 220 Q136 232 120 260 Q112 274 96 268" stroke-width="4.5" />
+            <circle cx="137" cy="186" r="16" fill="#1b1815" fill-opacity="0.1" stroke="none" />
+            <path d="M145 201 L167 250 L213 292 M167 250 L139 272 L125 292" stroke-width="4" />
+            <path d="M151 214 L180 219 L207 218" stroke-width="3.5" />
+          </g>
+
+          <!-- Trailing solid brown rope end whipping behind hands -->
+          <path d="M180 204 Q142 216 126 244 Q118 258 102 252" stroke="#422813" stroke-width="5.2" fill="none" />
+          <path d="M180 204 Q142 216 126 244 Q118 258 102 252" stroke="#6f4623" stroke-width="3.4" fill="none" />
+
+          <!-- Head tilted back in strain -->
+          <circle cx="144" cy="172" r="17" fill="#e7dfd1" />
+          <!-- Orange effort headband with fluttering tails -->
+          <path d="M128 164 Q145 160 160 165" stroke="#df5a12" stroke-width="4" />
+          <path d="M128 164 L112 156 M128 168 L114 170" stroke="#df5a12" stroke-width="2.4" />
+          <!-- Angry eyebrows + gritted teeth facing typewriter -->
+          <path d="M145 167 L154 171 M155 166 L159 169" stroke="#1b1815" stroke-width="2.2" />
+          <path d="M147 179 L157 179" stroke="#1b1815" stroke-width="2.2" />
+          <path d="M150 177 L150 181 M154 177 L154 181" stroke="#1b1815" stroke-width="1.3" />
+          <!-- Anger cross-vein mark -->
+          <path d="M122 146 Q126 151 120 154 M130 143 Q128 149 134 150" stroke="#df5a12" stroke-width="1.8" />
+          <!-- Sweat droplets -->
+          <g class="cw-sweat-l" fill="#df5a12" stroke="none">
+            <path d="M134 148 C131 153 136 156 138 153 C139 151 136 149 134 148 Z" />
+            <circle cx="124" cy="158" r="2" />
+          </g>
+
+          <!-- Torso leaning sharply backward left (~45deg) -->
+          <path d="M152 187 L174 236" />
+          <!-- Braced front leg digging heel into desk + bent rear anchor leg -->
+          <path d="M174 236 L220 288 L234 285" />
+          <path d="M174 236 L146 260 L132 288 L118 288" />
+          <!-- Both arms straining forward gripping the rope -->
+          <path d="M158 200 L186 205 L214 204" />
+          <path d="M162 208 L184 205" />
+          <!-- Clenched fists on rope -->
+          <circle cx="185" cy="205" r="4.5" fill="#1b1815" />
+          <circle cx="213" cy="204" r="4.5" fill="#1b1815" />
+          </g>
+        </g>
+
+        <!-- RIGHT ANGRY STICKMAN: Leaning hard backward right, digging heels in & pulling rope -->
+        <g class="cw-puller-r" stroke="#1b1815" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(988, 204) scale(0.74) translate(-988, -204)">
+          <!-- Stickman & trailing rope cast shadow (top-right light -> bottom-left shadow) -->
+          <g stroke="#1b1815" stroke-opacity="0.14" fill="none">
+            <path d="M1014 220 Q1052 232 1068 260 Q1076 274 1092 268" stroke-width="4.5" />
+            <circle cx="1049" cy="186" r="16" fill="#1b1815" fill-opacity="0.1" stroke="none" />
+            <path d="M1041 201 L1019 250 L973 292 M1019 250 L1047 272 L1061 292" stroke-width="4" />
+            <path d="M1035 214 L1006 219 L979 218" stroke-width="3.5" />
+          </g>
+
+          <!-- Trailing solid brown rope end whipping behind hands -->
+          <path d="M1020 204 Q1058 216 1074 244 Q1082 258 1098 252" stroke="#422813" stroke-width="5.2" fill="none" />
+          <path d="M1020 204 Q1058 216 1074 244 Q1082 258 1098 252" stroke="#6f4623" stroke-width="3.4" fill="none" />
+
+          <!-- Head tilted back in strain -->
+          <circle cx="1056" cy="172" r="17" fill="#e7dfd1" />
+          <!-- Dark effort headband with fluttering tails -->
+          <path d="M1040 165 Q1055 160 1072 164" stroke="#1b1815" stroke-width="4" />
+          <path d="M1072 164 L1088 156 M1072 168 L1086 170" stroke="#1b1815" stroke-width="2.4" />
+          <!-- Angry eyebrows + gritted teeth facing typewriter -->
+          <path d="M1055 167 L1046 171 M1045 166 L1041 169" stroke="#1b1815" stroke-width="2.2" />
+          <path d="M1043 179 L1053 179" stroke="#1b1815" stroke-width="2.2" />
+          <path d="M1046 177 L1046 181 M1050 177 L1050 181" stroke="#1b1815" stroke-width="1.3" />
+          <!-- Anger cross-vein mark -->
+          <path d="M1078 146 Q1074 151 1080 154 M1070 143 Q1072 149 1066 150" stroke="#df5a12" stroke-width="1.8" />
+          <!-- Sweat droplets -->
+          <g class="cw-sweat-r" fill="#df5a12" stroke="none">
+            <path d="M1066 148 C1069 153 1064 156 1062 153 C1061 151 1064 149 1066 148 Z" />
+            <circle cx="1076" cy="158" r="2" />
+          </g>
+
+          <!-- Torso leaning sharply backward right (~45deg) -->
+          <path d="M1048 187 L1026 236" />
+          <!-- Braced front leg digging heel into desk + bent rear anchor leg -->
+          <path d="M1026 236 L980 288 L966 285" />
+          <path d="M1026 236 L1054 260 L1068 288 L1082 288" />
+          <!-- Both arms straining inward gripping the rope -->
+          <path d="M1042 200 L1014 205 L986 204" />
+          <path d="M1038 208 L1016 205" />
+          <!-- Clenched fists on rope -->
+          <circle cx="1015" cy="205" r="4.5" fill="#1b1815" />
+          <circle cx="987" cy="204" r="4.5" fill="#1b1815" />
+          </g>
+        </g>
+
+        <!-- Callouts & Force Arrows showing opposing pulls stabilizing the typewriter -->
+        <g font-family="IBM Plex Mono, monospace" font-weight="600">
+          <path d="M242 174 L206 174 M206 174 L214 169 M206 174 L214 179" stroke="#df5a12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+          <text x="166" y="142" fill="#5a5045" font-size="13" letter-spacing="1.1" text-anchor="middle" opacity="0.88">PULL &lt;&lt; git pull</text>
+
+          <path d="M958 174 L994 174 M994 174 L986 169 M994 174 L986 179" stroke="#df5a12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+          <text x="1034" y="142" fill="#5a5045" font-size="13" letter-spacing="1.1" text-anchor="middle" opacity="0.88">git pull &gt;&gt; PULL</text>
+        </g>
+      </svg>
+      <div class="desk-props" id="deskProps" aria-hidden="true">
+        <img src="assets/prop-ribbon.png" alt="" class="desk-prop desk-prop--ribbon-l" decoding="async" />
+        <img src="assets/prop-ribbon.png" alt="" class="desk-prop desk-prop--ribbon-r" decoding="async" />
+        <img src="assets/prop-spool.png" alt="" class="desk-prop desk-prop--spool" decoding="async" />
+        <img src="assets/prop-key-a.png" alt="" class="desk-prop desk-prop--key-a1" decoding="async" />
+        <img src="assets/prop-key-z.png" alt="" class="desk-prop desk-prop--key-z" decoding="async" />
+        <img src="assets/prop-key-amp.png" alt="" class="desk-prop desk-prop--key-amp" decoding="async" />
+        <img src="assets/prop-ink.png" alt="" class="desk-prop desk-prop--ink" decoding="async" />
+      </div>
+      <div class="paper-backdrop" id="paperBackdrop" aria-hidden="true"></div>
+
+      <div class="typewriter-assembly is-tugging" id="assembly">
+        <!-- LAYER 1: Rear platen & paper rest -->
+        <img
+          src="assets/typewriter-back-textured.png"
+          alt=""
+          width="1600"
+          height="960"
+          class="tw-layer tw-back"
+          decoding="sync"
+          fetchpriority="high"
+        />
+
+        <!-- LAYER 2: Vintage Cotton-Bond HTML Paper -->
+        <div class="paper-slot">
+          <article class="paper" id="paper" aria-live="polite">
+            <header class="paper-header">
+              <span>club.2026 // archive_04</span>
+              <span class="paper-stamp">BOND 80GSM</span>
+            </header>
+
+            <div class="paper-body" id="paperBody"><p class="manifesto-lead" id="typedOutput"></p><span class="cursor" id="cursor" aria-hidden="true"></span></div>
+
+            <footer class="paper-footer">
+              <div class="paper-footer-brand">club.2026</div>
+              <div class="paper-footer-rule" aria-hidden="true"></div>
+              <div class="paper-footer-sub">old memory of new time ....</div>
+            </footer>
+          </article>
+        </div>
+
+        <!-- LAYER 3: High-Definition Orangish Chassis -->
+        <img
+          src="assets/typewriter-front-textured.png"
+          alt="Orangish retro-cyberpunk mechanical typewriter"
+          width="1600"
+          height="960"
+          class="tw-layer tw-front"
+          decoding="sync"
+          fetchpriority="high"
+        />
+
+
+
+        <!-- LAYER 4: Physical 3D Keycaps & Nameplate -->
+        <div class="key-overlay" id="keyOverlay" aria-hidden="true">
+          <div class="tw-badge">TECHIES</div>
+        </div>
+      </div>
+
+      <button class="scroll-cue" id="scrollCue" type="button">
+        <span class="scroll-cue-row">
+          <span class="scroll-cue-serif">Scroll</span>
+          <span class="scroll-cue-mono">to unveil</span>
+          <i class="fa-solid fa-arrow-down-long scroll-arrow" aria-hidden="true"></i>
+        </span>
+        <span class="scroll-cue-ornament" aria-hidden="true">
+          <i class="fa-solid fa-chevron-down"></i>
+        </span>
+      </button>
+
+      <main class="main-site" id="mainSite">
+    <div class="tv-shell">
+      <!-- Top Navigation Bar -->
+      <nav class="tv-nav" aria-label="Primary navigation">
+        <div class="tv-nav-left">
+          <a href="#introTrack" class="tv-pill tv-pill--dark tv-pill--icon" aria-label="Back to typewriter intro">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </a>
+          <a href="#mainSite" class="tv-pill tv-pill--peach tv-pill--icon" aria-label="Home">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+          </a>
+          <a href="#join" class="tv-pill tv-pill--peach tv-pill--icon" aria-label="Contact">
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+          </a>
+          <a href="#projects" class="tv-pill tv-pill--peach">projects</a>
+          <a href="#events" class="tv-pill tv-pill--cream">events</a>
+          <a href="#teamSection" class="tv-pill tv-pill--cream">team</a>
+        </div>
+        <a href="#join" class="tv-pill tv-pill--dark">
+          <i class="fa-solid fa-phone" aria-hidden="true"></i>
+          <span>join us</span>
+        </a>
+      </nav>
+
+      <!-- Hero Wordmark + Stickers + Circular Arrow CTA -->
+      <section class="tv-hero" aria-label="Technovation 2026 Hero">
+        <div class="tv-hero-row">
+          <div class="tv-wordmark-wrap">
+            <h1 class="tv-wordmark">
+              technovat<span class="tv-letter-i">i<svg class="tv-peace-hand" viewBox="0 0 64 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Robot peace-sign hand -->
+                <g stroke="#23211f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Index finger (peace) -->
+                  <path d="M22 44 L15 11 C14.4 7.5 19.6 6.2 21.2 9.8 L30 41" fill="#d9d7d2"/>
+                  <line x1="18.2" y1="22" x2="23.5" y2="20.8"/>
+                  <line x1="20.4" y1="32" x2="26" y2="30.8"/>
+                  <!-- Middle finger (peace) -->
+                  <path d="M33 41 L42 9.5 C43.2 6 48.6 7.4 47.6 11 L40 44" fill="#d9d7d2"/>
+                  <line x1="38.2" y1="20.5" x2="43.8" y2="22"/>
+                  <line x1="35.8" y1="30.5" x2="41.4" y2="32"/>
+                  <!-- Palm -->
+                  <rect x="17" y="40" width="29" height="26" rx="9" fill="#c9c6c0"/>
+                  <circle cx="31.5" cy="53" r="4.5" fill="#9a9791"/>
+                  <!-- Curled ring & pinky fingers -->
+                  <rect x="33" y="41" width="9" height="14" rx="4.5" fill="#e5e3de"/>
+                  <rect x="41" y="43" width="8" height="12" rx="4" fill="#e5e3de"/>
+                  <!-- Thumb -->
+                  <path d="M19 54 C14 50 15 43 21 43 L28 45 C31 46 31 51 28 53 L21 56" fill="#e5e3de"/>
+                  <!-- Wrist cuff -->
+                  <rect x="21" y="65" width="21" height="12" rx="4" fill="#94918c"/>
+                  <line x1="26" y1="68" x2="26" y2="74"/>
+                  <line x1="32" y1="68" x2="32" y2="74"/>
+                  <line x1="38" y1="68" x2="38" y2="74"/>
+                </g>
+              </svg></span>on
+            </h1>
+            <span class="tv-tape tv-tape--innovation">innovation</span>
+            <span class="tv-tape tv-tape--opensource">open-source</span>
+            <span class="tv-tape tv-tape--creative">creative</span>
+            <span class="tv-tape tv-tape--year">2026</span>
+          </div>
+
+          <a href="#teamSection" class="tv-circle-cta" aria-label="Explore Meet the Team">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M14 34 L34 14 M19 14 H34 V29" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+
+        <div class="tv-intro-meta">
+          <div class="tv-intro-copy-col">
+            <p class="tv-intro-desc">
+              Experimental engineering and design collective building autonomous systems, open-source tools, and kinetic hardware.
+            </p>
+            <div class="tv-intro-actions">
+              <a href="#projects" class="tv-link-plain">projects</a>
+              <a href="#join" class="tv-pill tv-pill--dark">apply now</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Peach Banner with Kawaii Hardware & Tech Illustrations -->
+      <div class="tv-banner-wrap">
+        <div class="tv-banner-bg">
+          <svg class="tv-scene-svg" viewBox="0 0 1240 315" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Illustrated hardware and tech mascots">
+            <defs>
+              <radialGradient id="tvBulbGlow" cx="50%" cy="45%" r="50%">
+                <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#ffd56b" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#fdb998" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="tvBulbGlass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff28a"/>
+                <stop offset="55%" stop-color="#ffd147"/>
+                <stop offset="100%" stop-color="#f7a828"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Warm glow behind lightbulb -->
+            <circle cx="620" cy="145" r="145" fill="url(#tvBulbGlow)"/>
+
+            <!-- Sparkles -->
+            <path class="tv-sparkle" d="M192 28 L198 46 L216 52 L198 58 L192 76 L186 58 L168 52 L186 46 Z" fill="#ffe28a" stroke="#e0903b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path class="tv-sparkle tv-sparkle--b" d="M56 266 L60 276 L70 280 L60 284 L56 294 L52 284 L42 280 L52 276 Z" fill="#ffe28a" stroke="#e0903b" stroke-width="2" stroke-linejoin="round"/>
+            <path class="tv-sparkle tv-sparkle--c" d="M902 28 L909 47 L928 54 L909 61 L902 80 L895 61 L876 54 L895 47 Z" fill="#ffe28a" stroke="#e0903b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path class="tv-sparkle tv-sparkle--b" d="M1174 88 L1179 100 L1191 105 L1179 110 L1174 122 L1169 110 L1157 105 L1169 100 Z" fill="#ffe28a" stroke="#e0903b" stroke-width="2" stroke-linejoin="round"/>
+            <path class="tv-sparkle" d="M1070 46 L1073 53 L1080 56 L1073 59 L1070 66 L1067 59 L1060 56 L1067 53 Z" fill="#ffe28a" stroke="#e0903b" stroke-width="1.8" stroke-linejoin="round"/>
+
+            <!-- 1. KAWAII MICROCHIP (Left) -->
+            <g class="tv-mascot-float">
+            <g transform="translate(148, 186) rotate(-13)">
+              <!-- Waving arms -->
+              <path d="M-86 -8 C-104 -18 -108 -34 -102 -46" stroke="#262321" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="-102" cy="-49" r="5" fill="#262321"/>
+              <path d="M86 -12 C104 -22 108 -38 102 -50" stroke="#262321" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="102" cy="-53" r="5" fill="#262321"/>
+
+              <!-- IC Pins (Top, Bottom, Left, Right) -->
+              <g fill="#d7dce2" stroke="#262321" stroke-width="3" stroke-linejoin="round">
+                <rect x="-56" y="-102" width="10" height="22" rx="3"/>
+                <rect x="-34" y="-102" width="10" height="22" rx="3"/>
+                <rect x="-12" y="-102" width="10" height="22" rx="3"/>
+                <rect x="10" y="-102" width="10" height="22" rx="3"/>
+                <rect x="32" y="-102" width="10" height="22" rx="3"/>
+                <rect x="54" y="-102" width="10" height="22" rx="3"/>
+
+                <rect x="-56" y="80" width="10" height="22" rx="3"/>
+                <rect x="-34" y="80" width="10" height="22" rx="3"/>
+                <rect x="-12" y="80" width="10" height="22" rx="3"/>
+                <rect x="10" y="80" width="10" height="22" rx="3"/>
+                <rect x="32" y="80" width="10" height="22" rx="3"/>
+                <rect x="54" y="80" width="10" height="22" rx="3"/>
+
+                <rect x="-102" y="-56" width="22" height="10" rx="3"/>
+                <rect x="-102" y="-34" width="22" height="10" rx="3"/>
+                <rect x="-102" y="-12" width="22" height="10" rx="3"/>
+                <rect x="-102" y="10" width="22" height="10" rx="3"/>
+                <rect x="-102" y="32" width="22" height="10" rx="3"/>
+                <rect x="-102" y="54" width="22" height="10" rx="3"/>
+
+                <rect x="80" y="-56" width="22" height="10" rx="3"/>
+                <rect x="80" y="-34" width="22" height="10" rx="3"/>
+                <rect x="80" y="-12" width="22" height="10" rx="3"/>
+                <rect x="80" y="10" width="22" height="10" rx="3"/>
+                <rect x="80" y="32" width="22" height="10" rx="3"/>
+                <rect x="80" y="54" width="22" height="10" rx="3"/>
+              </g>
+
+              <!-- Chip Body -->
+              <rect x="-82" y="-82" width="164" height="164" rx="18" fill="#3a3836" stroke="#262321" stroke-width="4.5"/>
+              <rect x="-66" y="-66" width="132" height="132" rx="12" fill="#474441" stroke="#262321" stroke-width="3"/>
+
+              <!-- Gold Circuit Traces -->
+              <g stroke="#e09f43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-46 -64 V-46 L-36 -36"/>
+                <circle cx="-36" cy="-36" r="2.5" fill="#e09f43"/>
+                <path d="M46 -64 V-44 L36 -34"/>
+                <circle cx="36" cy="-34" r="2.5" fill="#e09f43"/>
+                <path d="M-64 30 H-46 L-38 40"/>
+                <circle cx="-38" cy="40" r="2.5" fill="#e09f43"/>
+                <path d="M64 26 H46 L36 38"/>
+                <circle cx="36" cy="38" r="2.5" fill="#e09f43"/>
+              </g>
+
+              <!-- Cute Face -->
+              <path d="M-32 -8 Q-24 -20 -16 -8" stroke="#181615" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M16 -8 Q24 -20 32 -8" stroke="#181615" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#f28b88"/>
+              <ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#f28b88"/>
+              <path d="M-16 10 Q0 34 16 10 Z" fill="#181615" stroke="#181615" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M-9 19 Q0 28 9 19 Q0 14 -9 19 Z" fill="#e86f6a"/>
+            </g>
+            </g>
+
+            <!-- 2. KAWAII SERVO MOTOR (Left-Center) -->
+            <g class="tv-mascot-float tv-mascot-float--b">
+            <g transform="translate(392, 208) rotate(-12)">
+              <!-- Wires -->
+              <path d="M-48 56 C-76 80 -106 94 -138 112" stroke="#c84b31" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M-42 64 C-70 88 -100 102 -132 120" stroke="#e68a3e" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M-36 72 C-64 96 -94 110 -126 128" stroke="#4f3b31" stroke-width="5.5" stroke-linecap="round"/>
+
+              <!-- Gear Shaft & Brass Gear -->
+              <rect x="-14" y="-92" width="28" height="24" fill="#b7bec7" stroke="#262321" stroke-width="3.5"/>
+              <rect x="-32" y="-110" width="64" height="18" rx="4" fill="#d9a45b" stroke="#262321" stroke-width="3.5"/>
+              <!-- Gear teeth -->
+              <g stroke="#262321" stroke-width="2.5">
+                <line x1="-22" y1="-110" x2="-22" y2="-92"/>
+                <line x1="-11" y1="-110" x2="-11" y2="-92"/>
+                <line x1="0" y1="-110" x2="0" y2="-92"/>
+                <line x1="11" y1="-110" x2="11" y2="-92"/>
+                <line x1="22" y1="-110" x2="22" y2="-92"/>
+              </g>
+
+              <!-- Rotation Arrows -->
+              <path d="M-44 -102 C-52 -118 -40 -132 -22 -134" stroke="#262321" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M-27 -139 L-20 -134 L-26 -128" stroke="#262321" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M44 -102 C52 -118 40 -132 22 -134" stroke="#262321" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M27 -139 L20 -134 L26 -128" stroke="#262321" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+              <!-- Top Cap & Mounting Tabs -->
+              <rect x="-82" y="-32" width="164" height="16" rx="5" fill="#404856" stroke="#262321" stroke-width="3.5"/>
+              <circle cx="-70" cy="-24" r="3" fill="#c7cdd4"/>
+              <circle cx="70" cy="-24" r="3" fill="#c7cdd4"/>
+              <rect x="-54" y="-68" width="108" height="36" rx="8" fill="#5e6878" stroke="#262321" stroke-width="3.5"/>
+              <circle cx="0" cy="-50" r="16" fill="#4c5563" stroke="#262321" stroke-width="3"/>
+
+              <!-- Servo Main Housing -->
+              <rect x="-58" y="-16" width="116" height="96" rx="10" fill="#505a6b" stroke="#262321" stroke-width="4.5"/>
+              <rect x="-48" y="-6" width="96" height="76" rx="6" fill="#5c6678"/>
+
+              <!-- Cute Face -->
+              <path d="M-28 24 Q-21 13 -14 24" stroke="#181615" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M14 24 Q21 13 28 24" stroke="#181615" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <ellipse cx="-32" cy="36" rx="7.5" ry="4.5" fill="#f28b88"/>
+              <ellipse cx="32" cy="36" rx="7.5" ry="4.5" fill="#f28b88"/>
+              <path d="M-12 36 Q0 54 12 36 Z" fill="#181615"/>
+              <path d="M-6 43 Q0 49 6 43 Q0 39 -6 43 Z" fill="#e86f6a"/>
+            </g>
+            </g>
+
+            <!-- 3. GLOWING LIGHTBULB (Center) -->
+            <g class="tv-mascot-float tv-mascot-float--c">
+            <g transform="translate(620, 126)">
+              <!-- Stick Legs -->
+              <line x1="-14" y1="114" x2="-22" y2="168" stroke="#262321" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="14" y1="114" x2="22" y2="168" stroke="#262321" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Bulb Glass -->
+              <path d="M-56 26 C-86 -14 -78 -86 0 -86 C78 -86 86 -14 56 26 C40 46 34 62 32 78 H-32 C-34 62 -40 46 -56 26 Z"
+                    fill="url(#tvBulbGlass)" stroke="#262321" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Specular highlight -->
+              <path d="M-46 -32 C-44 -56 -24 -68 -8 -68" stroke="#fff9d6" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85"/>
+
+              <!-- Filament -->
+              <path d="M-20 76 L-18 32 C-12 24 -8 40 -2 32 C4 24 8 40 14 32 C18 26 20 34 20 38 L18 76"
+                    stroke="#c9741a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+              <!-- Cute Face -->
+              <path d="M-32 -16 Q-23 -28 -14 -16" stroke="#262321" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M14 -16 Q23 -28 32 -16" stroke="#262321" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="-38" cy="-2" rx="9" ry="5.5" fill="#f78c6b" opacity="0.85"/>
+              <ellipse cx="38" cy="-2" rx="9" ry="5.5" fill="#f78c6b" opacity="0.85"/>
+              <path d="M-11 -4 Q0 10 11 -4" stroke="#262321" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+
+              <!-- Screw Base -->
+              <rect x="-31" y="78" width="62" height="12" rx="5" fill="#ced4dc" stroke="#262321" stroke-width="3.5"/>
+              <rect x="-28" y="90" width="56" height="12" rx="5" fill="#b4bcc6" stroke="#262321" stroke-width="3.5"/>
+              <rect x="-25" y="102" width="50" height="11" rx="5" fill="#9ea6b0" stroke="#262321" stroke-width="3.5"/>
+              <path d="M-14 113 H14 L8 122 H-8 Z" fill="#5e646e" stroke="#262321" stroke-width="3.5" stroke-linejoin="round"/>
+            </g>
+            </g>
+
+            <!-- 4. KAWAII ROBOTIC ARM (Right-Center) -->
+            <g class="tv-mascot-float tv-mascot-float--d">
+            <g transform="translate(828, 208)">
+              <!-- Lower Arm Segment -->
+              <path d="M40 92 L12 -18 L44 -28 L76 92 Z" fill="#ddd2c2" stroke="#262321" stroke-width="4"/>
+              <!-- Upper Forearm to Claw -->
+              <path d="M22 -54 L-32 -14 L-18 10 L38 -28 Z" fill="#efe4d3" stroke="#262321" stroke-width="4" stroke-linejoin="round"/>
+
+              <!-- Claw Gripper -->
+              <g transform="translate(-44, 6) rotate(-25)">
+                <rect x="-12" y="-12" width="24" height="24" rx="6" fill="#9ea6b0" stroke="#262321" stroke-width="3.5"/>
+                <path d="M-8 10 L-22 36 L-8 56 L-2 48 L-10 34 L0 14 Z" fill="#d8dde3" stroke="#262321" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M8 10 L22 36 L8 56 L2 48 L10 34 L0 14 Z" fill="#d8dde3" stroke="#262321" stroke-width="3.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Cute Head Joint -->
+              <g transform="translate(30, -52) rotate(-8)">
+                <rect x="-38" y="-32" width="76" height="62" rx="22" fill="#f2e7d7" stroke="#262321" stroke-width="4.2"/>
+                <circle cx="-38" cy="0" r="10" fill="#a8afb8" stroke="#262321" stroke-width="3.5"/>
+                <circle cx="38" cy="0" r="10" fill="#a8afb8" stroke="#262321" stroke-width="3.5"/>
+                <!-- Big Glossy Eyes -->
+                <circle cx="-15" cy="-4" r="7.5" fill="#23211f"/>
+                <circle cx="-17.5" cy="-6.5" r="2.5" fill="#ffffff"/>
+                <circle cx="15" cy="-4" r="7.5" fill="#23211f"/>
+                <circle cx="12.5" cy="-6.5" r="2.5" fill="#ffffff"/>
+                <!-- Cheeks & Smile -->
+                <ellipse cx="-24" cy="9" rx="6.5" ry="4" fill="#f28b88"/>
+                <ellipse cx="24" cy="9" rx="6.5" ry="4" fill="#f28b88"/>
+                <path d="M-7 8 Q0 16 7 8" stroke="#23211f" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+            </g>
+
+            <!-- 5. KAWAII RETRO CRT MONITOR (Right) -->
+            <g class="tv-mascot-float tv-mascot-float--e">
+            <g transform="translate(1070, 198) rotate(5)">
+              <!-- Monitor Base & Keyboard peek -->
+              <rect x="-86" y="74" width="172" height="22" rx="6" fill="#cfc3ae" stroke="#262321" stroke-width="4"/>
+              <path d="M-128 96 L112 88 L122 118 L-122 126 Z" fill="#e6dbc8" stroke="#262321" stroke-width="4" stroke-linejoin="round"/>
+              <line x1="-104" y1="108" x2="94" y2="101" stroke="#262321" stroke-width="3" stroke-dasharray="10 6"/>
+
+              <!-- Monitor Outer Case -->
+              <rect x="-112" y="-92" width="224" height="172" rx="18" fill="#ebe1cf" stroke="#262321" stroke-width="4.5"/>
+              <rect x="-94" y="-76" width="188" height="128" rx="12" fill="#d8ccb8" stroke="#262321" stroke-width="3.5"/>
+
+              <!-- Dark CRT Screen -->
+              <rect x="-82" y="-66" width="164" height="108" rx="10" fill="#2d3036" stroke="#262321" stroke-width="3.5"/>
+
+              <!-- Terminal Prompt -->
+              <text x="-68" y="-36" fill="#eef1f5" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600">&gt;_ :)</text>
+
+              <!-- Cute Screen Face -->
+              <circle cx="-30" cy="4" r="9.5" fill="#ffffff"/>
+              <circle cx="-28" cy="4" r="6" fill="#181615"/>
+              <circle cx="-31" cy="1" r="2.5" fill="#ffffff"/>
+              <circle cx="30" cy="4" r="9.5" fill="#ffffff"/>
+              <circle cx="32" cy="4" r="6" fill="#181615"/>
+              <circle cx="29" cy="1" r="2.5" fill="#ffffff"/>
+
+              <ellipse cx="-46" cy="18" rx="8" ry="4.5" fill="#e67874"/>
+              <ellipse cx="46" cy="18" rx="8" ry="4.5" fill="#e67874"/>
+
+              <path d="M-14 14 Q0 34 14 14 Z" fill="#ffffff"/>
+              <path d="M-8 22 Q0 29 8 22 Q0 18 -8 22 Z" fill="#e86f6a"/>
+
+              <!-- Bottom Bezel Details -->
+              <circle cx="-72" cy="66" r="4" fill="#63b87a" stroke="#262321" stroke-width="2"/>
+              <circle cx="-58" cy="66" r="4" fill="#e67874" stroke="#262321" stroke-width="2"/>
+              <rect x="44" y="61" width="38" height="9" rx="4" fill="#b8ac98" stroke="#262321" stroke-width="2.5"/>
+            </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+    </div>
+  </section>
+
+  <section class="team-section" id="teamSection" aria-label="Meet the Team 3D Gallery">
+    <div class="team-canvas-wrap" id="teamCanvasWrap">
+      <div class="team-pill" id="teamPill" role="button" tabindex="0">OPEN PROFILE</div>
+    </div>
+
+    <div class="team-gui" id="teamGui">
+      <div class="team-arrows">
+        <button class="team-arrow-btn" id="teamPrevBtn" type="button" aria-label="Previous member"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <button class="team-arrow-btn" id="teamNextBtn" type="button" aria-label="Next member"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="team-hint" id="teamHint">
+        <div>Drag or use ← → to walk round</div>
+        <div>Click a portrait to look closer</div>
+      </div>
+
+      <div class="team-toggle" role="group" aria-label="Team view mode">
+        <button class="team-toggle-btn" id="teamGalleryBtn" type="button" aria-pressed="true">GALLERY</button>
+        <button class="team-toggle-btn" id="teamListBtn" type="button" aria-pressed="false">LIST</button>
+      </div>
+
+      <div class="team-caption">
+        <p class="team-kicker">2026 EDITION</p>
+        <div class="team-headline-row">
+          <h2 class="team-headline">MEET THE TEAM</h2>
+          <button class="team-roster-link" id="teamEnterList" type="button">VIEW ALL MEMBERS →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-list" id="teamList" aria-hidden="true">
+      <div class="team-list-inner">
+        <div class="team-list-top">
+          <h2 class="team-list-title">TECHNOVATION 2026 — CORE, ADVISORY &amp; TEAMS</h2>
+          <div class="team-filter-row" id="teamFilters">
+            <button class="team-chip" type="button" data-group="ALL" aria-pressed="true">All</button>
+            <button class="team-chip" type="button" data-group="Advisory" aria-pressed="false">Advisory</button>
+            <button class="team-chip" type="button" data-group="Core Team" aria-pressed="false">Core Team</button>
+            <button class="team-chip" type="button" data-group="Teams" aria-pressed="false">Teams</button>
+            <button class="team-chip" type="button" id="teamBackToHall">← 3D Hall</button>
+          </div>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+    </div>
+
+    <div class="team-page" id="teamPage" aria-hidden="true">
+      <div class="team-page-inner">
+        <div class="team-page-portrait"><img id="teamPageImg" src="" alt="" /></div>
+        <div>
+          <button class="team-page-back" id="teamPageBack" type="button">← Back to Gallery</button>
+          <h2 class="team-page-name" id="teamPageName"></h2>
+          <p class="team-page-role" id="teamPageRole"></p>
+          <p class="team-page-bio" id="teamPageBio"></p>
+          <div class="team-page-meta" id="teamPageMeta"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+(() => {
+  const track = document.getElementById('introTrack');
+  const deskProps = document.getElementById('deskProps');
+  const codeWar = document.getElementById('codeWar');
+  const edgeNote = document.getElementById('edgeNote');
+  const assembly = document.getElementById('assembly');
+  const paper = document.getElementById('paper');
+  const paperBackdrop = document.getElementById('paperBackdrop');
+  const mainSiteEl = document.getElementById('mainSite');
+  const tvShellEl = mainSiteEl ? mainSiteEl.querySelector('.tv-shell') : null;
+  const typedOutput = document.getElementById('typedOutput');
+  const cursor = document.getElementById('cursor');
+  const scrollCue = document.getElementById('scrollCue');
+  const keyOverlay = document.getElementById('keyOverlay');
+  const soundToggle = document.getElementById('soundToggle');
+  const soundIcon = document.getElementById('soundIcon');
+
+  const MANIFESTO = [
+    'hello, builder.',
+    '',
+    'we are club.2026 — a collective of',
+    'engineers, designers & tinkerers',
+    'making tactile software.',
+    '',
+    'no heavy 3d runtime blocking paint.',
+    'just crisp dom type, 60fps scroll,',
+    'and mechanical soul.'
+  ].join('\n');
+
+  const KEY_ROWS = [
+    { top: 71.0, leftStart: 27.6, leftEnd: 72.2, labels: ['Q','W','E','R','T','Y','U','I','O','P'] },
+    { top: 78.6, leftStart: 29.2, leftEnd: 70.6, labels: ['A','S','D','F','G','H','J','K','L',';'] },
+    { top: 86.2, leftStart: 26.8, leftEnd: 73.0, labels: ['Z','X','C','V','B','N','M',',','.','/'] }
+  ];
+
+  const keyNodes = [];
+  const charToKeyIndex = new Map();
+
+  KEY_ROWS.forEach((row) => {
+    const step = (row.leftEnd - row.leftStart) / (row.labels.length - 1);
+    row.labels.forEach((label, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tw-key';
+      btn.textContent = label;
+      btn.style.left = `${(row.leftStart + step * i).toFixed(2)}%`;
+      btn.style.top = `${row.top}%`;
+      btn.addEventListener('pointerdown', () => {
+        if (soundEnabled) ensureAudio();
+        pressVisualKey(label);
+        playClack(false);
+        handleInteractiveChar(label.toLowerCase());
+      });
+      keyOverlay.appendChild(btn);
+      const idx = keyNodes.length;
+      keyNodes.push(btn);
+      charToKeyIndex.set(label.toLowerCase(), idx);
+    });
+  });
+
+  function pressVisualKey(char) {
+    if (!keyNodes.length) return;
+    const lower = (char || ' ').toLowerCase();
+    const idx = charToKeyIndex.has(lower)
+      ? charToKeyIndex.get(lower)
+      : (lower.charCodeAt(0) % keyNodes.length);
+    const keyEl = keyNodes[idx];
+    keyEl.classList.add('is-pressed');
+    clearTimeout(keyEl._releaseTimer);
+    keyEl._releaseTimer = setTimeout(() => {
+      keyEl.classList.remove('is-pressed');
+    }, 105);
+  }
+
+  let audioCtx = null;
+  let noiseBuffer = null;
+  let soundEnabled = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      audioCtx = new Ctx();
+      const sampleRate = audioCtx.sampleRate;
+      const len = Math.floor(sampleRate * 0.045);
+      noiseBuffer = audioCtx.createBuffer(1, len, sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return true;
+  }
+
+  function playClack(isReturn = false) {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(isReturn ? 1250 : 1850 + Math.random() * 550, now);
+    filter.Q.setValueAtTime(1.8, now);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(isReturn ? 210 : 150 + Math.random() * 35, now);
+    osc.frequency.exponentialRampToValueAtTime(55, now + 0.035);
+    oscGain.gain.setValueAtTime(0.15, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+
+    if (isReturn) {
+      const bell = audioCtx.createOscillator();
+      const bellGain = audioCtx.createGain();
+      bell.type = 'sine';
+      bell.frequency.setValueAtTime(2240, now);
+      bellGain.gain.setValueAtTime(0.06, now);
+      bellGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+      bell.connect(bellGain);
+      bellGain.connect(audioCtx.destination);
+      bell.start(now);
+      bell.stop(now + 0.29);
+    }
+  }
+
+  scrollCue.addEventListener('click', () => {
+    const targetY = Math.round((track.offsetHeight - window.innerHeight) * 0.35);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  });
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) ensureAudio();
+    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+    soundIcon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+  });
+
+  let manualPaperOffset = 0;
+  let userTypedText = null;
+
+  function nudgePaper(deltaPct) {
+    manualPaperOffset = clamp(manualPaperOffset + deltaPct, -60, 60);
+    scheduleRender();
+  }
+
+  function handleInteractiveChar(ch) {
+    if (userTypedText === null) {
+      userTypedText = typedOutput.textContent || '';
+    }
+    userTypedText += ch;
+    typedOutput.textContent = userTypedText;
+    cursor.style.visibility = 'visible';
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      return;
+    }
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (soundEnabled) ensureAudio();
+      pressVisualKey('/');
+      playClack(false);
+      if (userTypedText === null) {
+        userTypedText = typedOutput.textContent || '';
+      }
+      if (userTypedText.length > 0) {
+        const removed = userTypedText[userTypedText.length - 1];
+        userTypedText = userTypedText.slice(0, -1);
+        typedOutput.textContent = userTypedText;
+        if (removed === '\n') nudgePaper(4.5);
+      }
+      return;
+    }
+    if (e.key.length === 1 || e.key === 'Enter' || e.key === ' ') {
+      if (e.key === ' ') e.preventDefault();
+      if (soundEnabled) ensureAudio();
+      pressVisualKey(e.key === 'Enter' ? '/' : e.key);
+      playClack(e.key === 'Enter');
+      if (e.key === 'Enter') {
+        handleInteractiveChar('\n');
+        nudgePaper(-4.5);
+      } else {
+        handleInteractiveChar(e.key);
+      }
+    }
+  });
+
+  let lastCharCount = 0;
+  let lastSoundAt = 0;
+  let rafId = 0;
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function renderFrame() {
+    rafId = 0;
+    const rect = track.getBoundingClientRect();
+    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const p = clamp(-rect.top / scrollable, 0, 1);
+
+    const showCue = p <= 0.025;
+    scrollCue.style.opacity = showCue ? '1' : '0';
+    scrollCue.style.pointerEvents = showCue ? 'auto' : 'none';
+    assembly.classList.toggle('is-tugging', showCue);
+
+    // Responsive base & zoomed-in framing so stickmen fit at rest and typewriter fills phones when zoomed
+    const vw = window.innerWidth;
+    const isPhone = vw <= 640;
+    const isTablet = vw > 640 && vw <= 900;
+    const baseScale = isPhone ? 0.60 : (isTablet ? 0.52 : 0.50);
+    const endScale = isPhone ? 1.48 : (isTablet ? 1.18 : 1.0);
+    const baseY = isPhone ? 3 : (isTablet ? -2 : -4);
+    const endY = isPhone ? 16 : (isTablet ? 14 : 14);
+
+    // Phase 1 (0 -> 0.25): Zoom in from medium-framed centered studio shot to hero
+    const zoomT = easeOutCubic(clamp(p / 0.25, 0, 1));
+    const scale = baseScale + zoomT * (endScale - baseScale);
+    const startY = baseY + zoomT * (endY - baseY);
+    deskProps.style.transform = `translate3d(-50%, -54%, 0) scale(${(baseScale + zoomT * 0.36).toFixed(4)})`;
+    deskProps.style.opacity = (1 - zoomT).toFixed(3);
+    codeWar.style.transform = `translate3d(-50%, -52%, 0) scale(${(1 + zoomT * 0.18).toFixed(4)})`;
+    codeWar.style.opacity = ((1 - zoomT) * 0.92).toFixed(3);
+
+    // Phase 2 (0.25 -> 0.68): Feed paper up/down behind the chassis & keys
+    const feedT = clamp((p - 0.25) / 0.43, 0, 1);
+    const startPaperY = 64;
+    const rollProgress = easeOutCubic(clamp(feedT * 1.45, 0, 1));
+    const paperY = clamp(startPaperY - rollProgress * (startPaperY + 6) + manualPaperOffset, -12, 82);
+    paper.style.transform = `translate3d(0, ${paperY.toFixed(3)}%, 0)`;
+    cursor.style.visibility = (feedT > 0.01 || userTypedText !== null) ? 'visible' : 'hidden';
+
+    if (userTypedText === null) {
+      const targetChars = Math.floor(feedT * MANIFESTO.length);
+      if (targetChars !== lastCharCount) {
+        typedOutput.textContent = MANIFESTO.slice(0, targetChars);
+        if (targetChars > lastCharCount) {
+          const ch = MANIFESTO[targetChars - 1];
+          pressVisualKey(ch);
+          const now = performance.now();
+          if (now - lastSoundAt > 28) {
+            playClack(ch === '\n');
+            lastSoundAt = now;
+          }
+        }
+        lastCharCount = targetChars;
+      }
+    }
+
+    // Phase 3 (0.68 -> 0.88): Zoom directly into the paper page
+    const zoomPhaseT = clamp((p - 0.68) / 0.20, 0, 1);
+    const zoomPageT = zoomPhaseT * zoomPhaseT * (3 - 2 * zoomPhaseT);
+    const pageScale = scale * (1 + zoomPageT * 2.8);
+    const pageY = startY + zoomPageT * 62;
+    const backdropT = clamp((zoomPhaseT - 0.35) / 0.55, 0, 1);
+    const fadeOutT = clamp((zoomPhaseT - 0.55) / 0.45, 0, 1);
+
+    paperBackdrop.style.opacity = backdropT.toFixed(3);
+    assembly.style.transform = `translate3d(0, ${pageY.toFixed(3)}vh, 0) scale(${pageScale.toFixed(4)})`;
+    assembly.style.opacity = (1 - fadeOutT).toFixed(3);
+    edgeNote.style.opacity = ((1 - zoomT) * 0.42).toFixed(3);
+
+    // Phase 4 (0.86 -> 1.0): Reveal Technovation homepage in-place after zoom ends
+    if (mainSiteEl) {
+      const revealT = easeOutCubic(clamp((p - 0.86) / 0.14, 0, 1));
+      const exitScrollT = rect.top < -scrollable ? clamp((-rect.top - scrollable) / (window.innerHeight * 0.75), 0, 1) : 0;
+      mainSiteEl.style.opacity = revealT.toFixed(3);
+      mainSiteEl.style.pointerEvents = revealT > 0.45 ? 'auto' : 'none';
+      mainSiteEl.classList.toggle('is-revealed', revealT > 0.25);
+      if (tvShellEl) {
+        tvShellEl.style.transform = `translate3d(0, ${(-exitScrollT * 28).toFixed(2)}px, 0) scale(${(1 - exitScrollT * 0.03).toFixed(4)})`;
+        tvShellEl.style.opacity = (1 - exitScrollT * 0.65).toFixed(3);
+      }
+    }
+  }
+
+  function scheduleRender() {
+    if (!rafId) rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function onScroll() {
+    if (userTypedText === null) manualPaperOffset = 0;
+    scheduleRender();
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', scheduleRender, { passive: true });
+
+  // Smooth routing between Intro, Technovation Homepage (#mainSite), and Meet the Team (#teamSection)
+  function scrollToHomepage(smooth = true) {
+    const targetY = Math.max(0, track.offsetTop + track.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  document.querySelectorAll('a[href="#mainSite"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollToHomepage(true);
+      history.replaceState(null, '', '#mainSite');
+    });
+  });
+
+  document.querySelectorAll('a[href="#introTrack"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      history.replaceState(null, '', '#introTrack');
+    });
+  });
+
+  document.querySelectorAll('a[href="#teamSection"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const teamEl = document.getElementById('teamSection');
+      if (teamEl) {
+        teamEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#teamSection');
+      }
+    });
+  });
+
+  const teamObserverEl = document.getElementById('teamSection');
+  if (teamObserverEl && 'IntersectionObserver' in window) {
+    const teamObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          teamObserverEl.classList.add('is-in-view');
+        }
+      });
+    }, { threshold: 0.15 });
+    teamObs.observe(teamObserverEl);
+  } else if (teamObserverEl) {
+    teamObserverEl.classList.add('is-in-view');
+  }
+
+  if (window.location.hash === '#mainSite') {
+    scrollToHomepage(false);
+  }
+
+  renderFrame();
+})();
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const section = document.getElementById('teamSection');
+    const wrap = document.getElementById('teamCanvasWrap');
+    const gui = document.getElementById('teamGui');
+    const hintEl = document.getElementById('teamHint');
+    const pillEl = document.getElementById('teamPill');
+    const prevBtn = document.getElementById('teamPrevBtn');
+    const nextBtn = document.getElementById('teamNextBtn');
+    const galleryBtn = document.getElementById('teamGalleryBtn');
+    const listBtn = document.getElementById('teamListBtn');
+    const enterListBtn = document.getElementById('teamEnterList');
+    const listEl = document.getElementById('teamList');
+    const gridEl = document.getElementById('teamGrid');
+    const filtersEl = document.getElementById('teamFilters');
+    const backToHallBtn = document.getElementById('teamBackToHall');
+    const pageEl = document.getElementById('teamPage');
+    const pageBackBtn = document.getElementById('teamPageBack');
+    const pageImg = document.getElementById('teamPageImg');
+    const pageName = document.getElementById('teamPageName');
+    const pageRole = document.getElementById('teamPageRole');
+    const pageBio = document.getElementById('teamPageBio');
+    const pageMeta = document.getElementById('teamPageMeta');
+
+    // Technovation 2026 Roster (replace photo URLs with uploaded Instagram 2026 portraits)
+    const TEAM_MEMBERS = [
+      { name: 'Ms. Babli Kumari', role: 'Faculty Coordinator', group: 'Advisory', year: '2026', bio: 'Guiding Technovation — The Networking Club at ABES Engineering College across technical workshops, research initiatives, and annual editions.' },
+      { name: 'Vedansh Srivastava', role: 'General Secretary', group: 'Core Team', year: '2026', bio: 'Leading club strategy, cross-team coordination, and flagship engineering showcases for Technovation 2026.' },
+      { name: 'Mudit Kumar Singh', role: 'Joint Secretary', group: 'Core Team', year: '2026', bio: 'Coordinating operations, speaker sessions, and member initiatives across all Technovation 2026 tracks.' },
+      { name: 'Ayushmaan Singh', role: 'Treasurer', group: 'Core Team', year: '2026', bio: 'Managing club budgets, sponsorships, and event logistics for Technovation 2026.' },
+      { name: 'Govind Mishra', role: 'Student Coordinator', group: 'Advisory', year: '2026', bio: 'Mentoring student leads and overseeing club continuity and campus community partnerships.' },
+      { name: 'Keshav Upadhyay', role: 'Student Coordinator', group: 'Advisory', year: '2026', bio: 'Advising core teams on technical tracks, hackathons, and networking labs.' },
+      { name: 'Archana Singh', role: 'Technical Lead', group: 'Teams', year: '2026', bio: 'Architecting hands-on networking, systems, and web engineering sessions for club builders.' },
+      { name: 'Bhumi Goel', role: 'Graphics Lead', group: 'Teams', year: '2026', bio: 'Shaping the visual identity, posters, and editorial direction across Technovation 2026.' },
+      { name: 'Vaibhav Kumar Singh', role: 'Graphics Lead', group: 'Teams', year: '2026', bio: 'Crafting 3D visuals, motion assets, and event branding for the 2026 edition.' },
+      { name: 'Kirti Jain', role: 'Events Lead', group: 'Teams', year: '2026', bio: 'Designing and running flagship workshops, competitions, and community meetups.' },
+      { name: 'Harshit Soni', role: 'Content Lead', group: 'Teams', year: '2026', bio: 'Writing technical narratives, editorial announcements, and documentation for the archive.' },
+      { name: 'Harshit Gupta', role: 'Production Lead', group: 'Teams', year: '2026', bio: 'Directing media coverage, stage production, and digital storytelling for Technovation.' }
+    ];
+
+    function makePortraitDataUrl(member, idx) {
+      const c = document.createElement('canvas');
+      c.width = 567;
+      c.height = 763;
+      const ctx = c.getContext('2d');
+
+      // Warm archival cotton-bond card background
+      ctx.fillStyle = '#fbf7ee';
+      ctx.fillRect(0, 0, 567, 763);
+
+      // Subtle paper vignette
+      const g = ctx.createRadialGradient(283, 320, 80, 283, 380, 480);
+      g.addColorStop(0, 'rgba(255,255,255,0.45)');
+      g.addColorStop(1, 'rgba(195,178,150,0.34)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 567, 763);
+
+      // Crisp mat border
+      ctx.strokeStyle = 'rgba(27, 24, 21, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 28, 511, 707);
+
+      // Top index & group label
+      const num = String(idx + 1).padStart(2, '0');
+      ctx.fillStyle = 'rgba(27, 24, 21, 0.45)';
+      ctx.font = '500 17px "DM Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(num, 54, 70);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#df5a12';
+      ctx.fillText(member.group.toUpperCase(), 513, 70);
+
+      // Portrait frame area with beveled archival mat
+      ctx.fillStyle = '#ece3d2';
+      ctx.fillRect(54, 98, 459, 396);
+      // Inner mat bevel shadow (top & left) and highlight (bottom & right)
+      ctx.strokeStyle = 'rgba(27, 24, 21, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(54, 494); ctx.lineTo(54, 98); ctx.lineTo(513, 98);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 252, 246, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(513, 98); ctx.lineTo(513, 494); ctx.lineTo(54, 494);
+      ctx.stroke();
+
+      const initials = member.name
+        .replace(/^(Ms\.|Mr\.|Dr\.)\s+/i, '')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase();
+
+      ctx.fillStyle = 'rgba(27, 24, 21, 0.85)';
+      ctx.font = 'italic 400 136px "Instrument Serif", Newsreader, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, 283, 296);
+
+      // Member name & role in editorial typography
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#1b1815';
+      ctx.font = '500 34px Newsreader, Georgia, serif';
+      ctx.fillText(member.name, 283, 566);
+
+      ctx.fillStyle = '#5a5045';
+      ctx.font = 'italic 400 24px Newsreader, Georgia, serif';
+      ctx.fillText(member.role, 283, 608);
+
+      ctx.fillStyle = 'rgba(27, 24, 21, 0.48)';
+      ctx.font = '400 16px "DM Mono", monospace';
+      ctx.fillText(member.year, 283, 676);
+
+      return c.toDataURL('image/png');
+    }
+
+    TEAM_MEMBERS.forEach((m, i) => {
+      if (!m.photo) m.photo = makePortraitDataUrl(m, i);
+    });
+
+    // Build List Grid
+    let activeFilter = 'ALL';
+    function renderGrid() {
+      gridEl.innerHTML = '';
+      TEAM_MEMBERS.forEach((m, idx) => {
+        if (activeFilter !== 'ALL' && m.group !== activeFilter) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'team-card';
+        btn.innerHTML = `
+          <div class="team-card-frame"><img src="${m.photo}" alt="${m.name}" /></div>
+          <p class="team-card-name">${m.name}</p>
+          <p class="team-card-role">${m.role}</p>
+          <div class="team-card-meta">${m.group} · ${m.year}</div>
+        `;
+        btn.addEventListener('click', () => openMemberPage(idx));
+        gridEl.appendChild(btn);
+      });
+    }
+    renderGrid();
+
+    filtersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.team-chip[data-group]');
+      if (!btn) return;
+      activeFilter = btn.dataset.group;
+      filtersEl.querySelectorAll('.team-chip[data-group]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderGrid();
+    });
+
+    function openList() {
+      listEl.classList.add('is-open');
+      listEl.setAttribute('aria-hidden', 'false');
+      gui.classList.add('is-hidden');
+      galleryBtn.setAttribute('aria-pressed', 'false');
+      listBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    function closeList() {
+      listEl.classList.remove('is-open');
+      listEl.setAttribute('aria-hidden', 'true');
+      if (!pageEl.classList.contains('is-open')) gui.classList.remove('is-hidden');
+      galleryBtn.setAttribute('aria-pressed', 'true');
+      listBtn.setAttribute('aria-pressed', 'false');
+    }
+
+    function openMemberPage(idx) {
+      const m = TEAM_MEMBERS[idx % TEAM_MEMBERS.length];
+      pageImg.src = m.photo;
+      pageImg.alt = m.name;
+      pageName.textContent = m.name;
+      pageRole.textContent = m.role;
+      pageBio.textContent = m.bio;
+      pageMeta.textContent = `${m.group} · Technovation ${m.year}`;
+      pageEl.classList.add('is-open');
+      pageEl.setAttribute('aria-hidden', 'false');
+      gui.classList.add('is-hidden');
+    }
+
+    function closeMemberPage() {
+      pageEl.classList.remove('is-open');
+      pageEl.setAttribute('aria-hidden', 'true');
+      if (!listEl.classList.contains('is-open')) gui.classList.remove('is-hidden');
+    }
+
+    listBtn.addEventListener('click', openList);
+    enterListBtn.addEventListener('click', openList);
+    galleryBtn.addEventListener('click', () => { closeMemberPage(); closeList(); });
+    backToHallBtn.addEventListener('click', closeList);
+    pageBackBtn.addEventListener('click', closeMemberPage);
+
+    // Three.js 3D Curved Gallery Hall
+    const smallMQ = window.matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
+    const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#dad0c0');
+    scene.fog = new THREE.Fog('#dad0c0', 13, 48);
+
+    const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
+    const R = 18;
+    const RIN = 12.2;
+    const H = 6.2;
+
+    function makeWallTex(topCol, midCol, botCol, repeatX) {
+      const w = 512, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const wainscotY = Math.round(h * (1 - 0.98 / H));
+
+      // Upper coloured Venetian limewash plaster wall
+      const g = ctx.createLinearGradient(0, 0, 0, wainscotY);
+      g.addColorStop(0, topCol);
+      g.addColorStop(0.32, midCol);
+      g.addColorStop(0.85, botCol);
+      g.addColorStop(1, topCol);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, wainscotY);
+
+      // Multi-layered limewash mineral clouds & brush texture
+      for (let i = 0; i < 680; i++) {
+        const px = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * w;
+        const py = ((Math.sin(i * 78.233) * 19341.123) % 1 + 1) % 1 * wainscotY;
+        const rx = 18 + (i % 38);
+        const ry = 10 + (i % 20);
+        ctx.fillStyle = i % 3 === 0
+          ? 'rgba(255, 246, 228, 0.032)'
+          : (i % 3 === 1 ? 'rgba(18, 14, 10, 0.036)' : 'rgba(255, 238, 210, 0.018)');
+        ctx.beginPath();
+        ctx.ellipse(px, py, rx, ry, (i % 7) * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Fine stucco plaster grain
+      for (let i = 0; i < 1400; i++) {
+        const gx = ((Math.sin(i * 91.7) * 15731.7) % 1 + 1) % 1 * w;
+        const gy = ((Math.sin(i * 37.3) * 28411.3) % 1 + 1) % 1 * wainscotY;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 250, 240, 0.045)' : 'rgba(15, 12, 8, 0.05)';
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+
+      // Crown cornice molding + brushed brass picture rail
+      ctx.fillStyle = '#efe7d8';
+      ctx.fillRect(0, 0, w, 14);
+      ctx.fillStyle = 'rgba(25, 20, 14, 0.28)';
+      ctx.fillRect(0, 14, w, 5);
+      ctx.fillStyle = '#c8a366';
+      ctx.fillRect(0, 23, w, 3);
+      ctx.fillStyle = 'rgba(20, 14, 8, 0.22)';
+      ctx.fillRect(0, 26, w, 3);
+
+      // Limestone dado rail & shadow lip
+      ctx.fillStyle = '#f2ebdd';
+      ctx.fillRect(0, wainscotY - 10, w, 11);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillRect(0, wainscotY - 10, w, 2);
+      ctx.fillStyle = 'rgba(25, 20, 14, 0.28)';
+      ctx.fillRect(0, wainscotY + 1, w, 6);
+
+      // Lower warm limestone wainscoting
+      const wg = ctx.createLinearGradient(0, wainscotY + 1, 0, h - 18);
+      wg.addColorStop(0, '#e5dccb');
+      wg.addColorStop(1, '#cfc2ad');
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, wainscotY + 4, w, h - wainscotY - 22);
+
+      // Framed recessed wainscot paneling (2 panels per tile)
+      const panelTop = wainscotY + 14;
+      const panelH = h - wainscotY - 40;
+      [20, w / 2 + 20].forEach((px) => {
+        const pw = w / 2 - 40;
+        ctx.strokeStyle = 'rgba(32, 24, 16, 0.18)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px, panelTop, pw, panelH);
+        ctx.strokeStyle = 'rgba(255, 252, 245, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 3, panelTop + 3, pw - 6, panelH - 6);
+      });
+
+      // Warm bronze-walnut baseboard + floor contact AO
+      ctx.fillStyle = '#534334';
+      ctx.fillRect(0, h - 18, w, 16);
+      ctx.fillStyle = 'rgba(255, 240, 220, 0.16)';
+      ctx.fillRect(0, h - 18, w, 2);
+      ctx.fillStyle = 'rgba(14, 10, 6, 0.42)';
+      ctx.fillRect(0, h - 4, w, 4);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, 1);
+      return tex;
+    }
+
+    // Outer wall: Deep Archival Olive-Sage; Inner pillar: Warm Terracotta Clay
+    const outerWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R, H, 160, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: makeWallTex('#3f4f44', '#516457', '#3a493e', 14),
+        side: THREE.BackSide
+      })
+    );
+    outerWall.position.y = H / 2;
+    scene.add(outerWall);
+
+    const innerPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: makeWallTex('#9c563f', '#b3674d', '#8e4c37', 10),
+        side: THREE.FrontSide
+      })
+    );
+    innerPillar.position.y = H / 2;
+    scene.add(innerPillar);
+
+    // Honed travertine stone gallery floor with radial slab joints & wall AO
+    const floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 1024; floorCanvas.height = 1024;
+    const fctx = floorCanvas.getContext('2d');
+    const rInPx = 512 * (RIN / R);
+    const fg = fctx.createRadialGradient(512, 512, rInPx, 512, 512, 512);
+    fg.addColorStop(0, '#a89880');
+    fg.addColorStop(0.08, '#c8bba6');
+    fg.addColorStop(0.5, '#d8cebc');
+    fg.addColorStop(0.92, '#c8bba6');
+    fg.addColorStop(1, '#a5947c');
+    fctx.fillStyle = fg;
+    fctx.fillRect(0, 0, 1024, 1024);
+
+    // Subtle concentric & radial travertine tile seams
+    fctx.strokeStyle = 'rgba(65, 54, 42, 0.14)';
+    fctx.lineWidth = 1.5;
+    for (let ring = 1; ring <= 4; ring++) {
+      const rr = rInPx + ((512 - rInPx) * ring) / 5;
+      fctx.beginPath();
+      fctx.arc(512, 512, rr, 0, Math.PI * 2);
+      fctx.stroke();
+    }
+    for (let seg = 0; seg < 48; seg++) {
+      const a = (seg / 48) * Math.PI * 2;
+      fctx.beginPath();
+      fctx.moveTo(512 + Math.cos(a) * rInPx, 512 + Math.sin(a) * rInPx);
+      fctx.lineTo(512 + Math.cos(a) * 512, 512 + Math.sin(a) * 512);
+      fctx.stroke();
+    }
+    const floorTex = new THREE.CanvasTexture(floorCanvas);
+    floorTex.colorSpace = THREE.SRGBColorSpace;
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(R, 160),
+      new THREE.MeshBasicMaterial({ map: floorTex })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const ceiling = new THREE.Mesh(
+      new THREE.CircleGeometry(R, 160),
+      new THREE.MeshBasicMaterial({ color: '#e9e2d5', side: THREE.BackSide })
+    );
+    ceiling.rotation.x = -Math.PI / 2;
+    ceiling.position.y = H;
+    scene.add(ceiling);
+
+    // Rich warm yellow-gold museum halogen picture-light cone
+    const haloCanvas = document.createElement('canvas');
+    haloCanvas.width = 256; haloCanvas.height = 512;
+    const hctx = haloCanvas.getContext('2d');
+    hctx.save();
+    hctx.translate(128, 172);
+    hctx.scale(1, 1.48);
+    const hg = hctx.createRadialGradient(0, 0, 0, 0, 0, 134);
+    hg.addColorStop(0, 'rgba(255,228,138,0.98)');
+    hg.addColorStop(0.28, 'rgba(255,208,92,0.72)');
+    hg.addColorStop(0.62, 'rgba(246,182,66,0.28)');
+    hg.addColorStop(1, 'rgba(240,168,60,0)');
+    hctx.fillStyle = hg;
+    hctx.fillRect(-134, -200, 268, 440);
+    hctx.restore();
+    hctx.globalCompositeOperation = 'destination-in';
+    const maskG = hctx.createLinearGradient(0, 0, 0, 512);
+    maskG.addColorStop(0, 'rgba(0,0,0,0.72)');
+    maskG.addColorStop(0.32, 'rgba(0,0,0,1)');
+    maskG.addColorStop(0.72, 'rgba(0,0,0,0.24)');
+    maskG.addColorStop(0.92, 'rgba(0,0,0,0)');
+    hctx.fillStyle = maskG;
+    hctx.fillRect(0, 0, 256, 512);
+    const haloTex = new THREE.CanvasTexture(haloCanvas);
+    haloTex.colorSpace = THREE.SRGBColorSpace;
+
+    // Deep multi-layer cast shadow behind frames on plaster wall
+    const shCanvas = document.createElement('canvas');
+    shCanvas.width = 256; shCanvas.height = 256;
+    const sctx = shCanvas.getContext('2d');
+    sctx.fillStyle = 'rgba(14, 10, 6, 0.42)';
+    sctx.filter = 'blur(18px)';
+    sctx.fillRect(30, 24, 196, 208);
+    sctx.fillStyle = 'rgba(10, 7, 4, 0.62)';
+    sctx.filter = 'blur(6px)';
+    sctx.fillRect(42, 34, 172, 188);
+    sctx.filter = 'none';
+    const shadowTex = new THREE.CanvasTexture(shCanvas);
+
+    // Subtle museum glass specular reflection sheen
+    const glassCanvas = document.createElement('canvas');
+    glassCanvas.width = 128; glassCanvas.height = 128;
+    const gctx = glassCanvas.getContext('2d');
+    const glg = gctx.createLinearGradient(0, 0, 128, 128);
+    glg.addColorStop(0, 'rgba(255, 248, 228, 0.12)');
+    glg.addColorStop(0.38, 'rgba(255, 248, 228, 0.04)');
+    glg.addColorStop(0.45, 'rgba(255, 248, 228, 0)');
+    glg.addColorStop(1, 'rgba(255, 248, 228, 0)');
+    gctx.fillStyle = glg;
+    gctx.fillRect(0, 0, 128, 128);
+    const glassTex = new THREE.CanvasTexture(glassCanvas);
+
+    const PW = 1.36;
+    const PH = 1.36 * 763 / 567;
+    const PY = 1.95;
+
+    function makeBentGlowGeo(rr, sign) {
+      const geo = new THREE.PlaneGeometry(1.75 * PW, 1.6 * PH, 32, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = sign * (rr - Math.sqrt(Math.max(0.01, rr * rr - x * x)));
+        pos.setZ(i, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const outerGlowGeo = makeBentGlowGeo(17.98, 1);
+    const innerGlowGeo = makeBentGlowGeo(12.22, -1);
+    const glowMat = new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, fog: true });
+    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+    const glassMat = new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false });
+    const frameMat = new THREE.MeshBasicMaterial({ color: '#1f1914' });
+    const brassMat = new THREE.MeshBasicMaterial({ color: '#a88344' });
+    const lampBulbMat = new THREE.MeshBasicMaterial({ color: '#ffe59c' });
+    const frameGeo = new THREE.BoxGeometry(PW + 0.09, PH + 0.09, 0.08);
+    const lampBarGeo = new THREE.BoxGeometry(PW * 0.58, 0.038, 0.16);
+    const lampArmGeo = new THREE.BoxGeometry(0.028, 0.028, 0.12);
+    const lampBulbGeo = new THREE.BoxGeometry(PW * 0.5, 0.014, 0.06);
+    const printGeo = new THREE.PlaneGeometry(PW, PH);
+    const shadowGeo = new THREE.PlaneGeometry(1.36 * PW, 1.28 * PH);
+    const labelGeo = new THREE.PlaneGeometry(0.92, 0.92 * 260 / 640);
+
+    const loader = new THREE.TextureLoader();
+    const memberTextures = TEAM_MEMBERS.map((m) => {
+      const tex = loader.load(m.photo);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    });
+
+    function makeLabelTex(member) {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 260;
+      const ctx = c.getContext('2d');
+      const draw = () => {
+        ctx.clearRect(0, 0, 640, 260);
+        ctx.fillStyle = '#1b1815';
+        ctx.font = '500 54px Newsreader, Georgia, serif';
+        ctx.fillText(member.name, 30, 82);
+        ctx.fillStyle = '#5a5045';
+        ctx.font = 'italic 400 46px Newsreader, Georgia, serif';
+        ctx.fillText(member.role, 30, 148);
+        ctx.fillStyle = 'rgba(27,24,21,0.62)';
+        ctx.font = '400 28px "DM Mono", monospace';
+        ctx.fillText(`${member.year} · ${member.group.toUpperCase()}`, 30, 212);
+      };
+      draw();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      document.fonts.ready.then(() => { draw(); tex.needsUpdate = true; });
+      return tex;
+    }
+
+    const labelTextures = TEAM_MEMBERS.map(makeLabelTex);
+    const hitMeshes = [];
+
+    function addPrint(angle, radius, isOuter, memberIdx) {
+      const g = new THREE.Group();
+      g.position.set(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+      if (isOuter) {
+        g.lookAt(0, 0, 0);
+      } else {
+        g.lookAt(2 * g.position.x, 0, 2 * g.position.z);
+      }
+
+      const glow = new THREE.Mesh(isOuter ? outerGlowGeo : innerGlowGeo, glowMat);
+      glow.position.set(0, PY + 0.276 * PH, 0.005);
+      g.add(glow);
+
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.position.set(-0.07, PY - 0.08, 0.01);
+      g.add(shadow);
+
+      const frame = new THREE.Mesh(frameGeo, frameMat);
+      frame.position.set(0, PY, 0.05);
+      g.add(frame);
+
+      const lampBar = new THREE.Mesh(lampBarGeo, brassMat);
+      lampBar.position.set(0, PY + PH / 2 + 0.14, 0.13);
+      g.add(lampBar);
+
+      const armL = new THREE.Mesh(lampArmGeo, brassMat);
+      armL.position.set(-PW * 0.18, PY + PH / 2 + 0.14, 0.05);
+      g.add(armL);
+
+      const armR = new THREE.Mesh(lampArmGeo, brassMat);
+      armR.position.set(PW * 0.18, PY + PH / 2 + 0.14, 0.05);
+      g.add(armR);
+
+      const lampBulb = new THREE.Mesh(lampBulbGeo, lampBulbMat);
+      lampBulb.position.set(0, PY + PH / 2 + 0.118, 0.14);
+      g.add(lampBulb);
+
+      const plane = new THREE.Mesh(
+        printGeo,
+        new THREE.MeshBasicMaterial({ map: memberTextures[memberIdx] })
+      );
+      plane.position.set(0, PY, 0.095);
+      plane.userData = { angle, isOuter, memberIdx };
+      g.add(plane);
+      hitMeshes.push(plane);
+
+      const glass = new THREE.Mesh(printGeo, glassMat);
+      glass.position.set(0, PY, 0.097);
+      g.add(glass);
+
+      const label = new THREE.Mesh(
+        labelGeo,
+        new THREE.MeshBasicMaterial({ map: labelTextures[memberIdx], transparent: true, depthWrite: false })
+      );
+      label.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+      g.add(label);
+
+      scene.add(g);
+    }
+
+    for (let s = 0; s < 36; s++) {
+      addPrint(s * (2 * Math.PI / 36), 17.98, true, s % TEAM_MEMBERS.length);
+    }
+    for (let k = 0; k < 24; k++) {
+      addPrint((k + 0.5) * (2 * Math.PI / 24), 12.22, false, (k + 4) % TEAM_MEMBERS.length);
+    }
+
+    // Camera pose & walk/focus state
+    const STEP = (2 * Math.PI) / 36;
+    function getWalkOffset() {
+      return (smallMQ.matches && window.innerHeight > window.innerWidth) ? 0.14 + 0.9 * STEP : 0.14;
+    }
+    function getWalkPose(th) {
+      return smallMQ.matches && window.innerHeight > window.innerWidth
+        ? { th, r: 15.4, yaw: -0.42, y: 1.90, pitch: -0.10 }
+        : { th, r: 15.6, yaw: -0.30, y: 1.92, pitch: -0.12 };
+    }
+    function getFocusPose(angle, isOuter) {
+      const portrait = smallMQ.matches && window.innerHeight > window.innerWidth;
+      const dist = portrait ? 5.2 : 4.26;
+      const yOff = portrait ? 1.05 : 0.52;
+      return {
+        th: angle,
+        r: isOuter ? R - dist : RIN + dist,
+        yaw: isOuter ? Math.PI / 2 : -Math.PI / 2,
+        y: PY - yOff,
+        pitch: 0
+      };
+    }
+
+    let walkD = getWalkOffset();
+    let targetTh = walkD;
+    let pose = getWalkPose(walkD - 0.16);
+    let focused = null; // { angle, isOuter, memberIdx }
+    let glide = null;   // { from, to, start, dur, isStepBack }
+
+    // Trigger a gentle camera sweep when Meet the Team enters view
+    if ('IntersectionObserver' in window) {
+      let hasSweptIn = false;
+      const camObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasSweptIn && !focused) {
+            hasSweptIn = true;
+            pose = getWalkPose(targetTh - 0.18);
+          }
+        });
+      }, { threshold: 0.25 });
+      camObs.observe(section);
+    }
+
+    function applyCamera(p) {
+      const px = p.r * Math.cos(p.th);
+      const pz = p.r * Math.sin(p.th);
+      camera.position.set(px, p.y, pz);
+      const tx = Math.sin(p.th), tz = -Math.cos(p.th);
+      const nx = Math.cos(p.th), nz = Math.sin(p.th);
+      const dx = Math.cos(p.yaw) * tx + Math.sin(p.yaw) * nx;
+      const dz = Math.cos(p.yaw) * tz + Math.sin(p.yaw) * nz;
+      camera.lookAt(px + dx, p.y + p.pitch, pz + dz);
+    }
+
+    function shortestAngle(target, ref) {
+      let a = target;
+      while (a - ref > Math.PI) a -= 2 * Math.PI;
+      while (a - ref < -Math.PI) a += 2 * Math.PI;
+      return a;
+    }
+
+    function startFocus(item) {
+      focused = item;
+      const to = getFocusPose(shortestAngle(item.angle, pose.th), item.isOuter);
+      glide = { from: { ...pose }, to, start: performance.now(), dur: reducedMQ.matches ? 0 : 950, isStepBack: false };
+      hintEl.innerHTML = '<div>Click the portrait to open bio</div><div>Esc or click away to step back</div>';
+    }
+
+    function stepBack() {
+      if (!focused) return;
+      focused = null;
+      pillEl.classList.remove('is-visible');
+      const backTh = pose.th + walkD;
+      targetTh = backTh;
+      const to = getWalkPose(backTh);
+      glide = { from: { ...pose }, to, start: performance.now(), dur: reducedMQ.matches ? 0 : 950, isStepBack: true };
+      hintEl.innerHTML = '<div>Drag or use ← → to walk round</div><div>Click a portrait to look closer</div>';
+    }
+
+    function stepSlot(dir) {
+      if (focused) { stepBack(); return; }
+      targetTh = (Math.round((targetTh - walkD) / STEP) - dir) * STEP + walkD;
+    }
+
+    prevBtn.addEventListener('click', () => stepSlot(-1));
+    nextBtn.addEventListener('click', () => stepSlot(1));
+
+    const raycaster = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    let dragStart = null;
+    let dragMoved = false;
+    let dragStartTh = 0;
+
+    function hitAt(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ptr.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ptr, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      return hits.length ? hits[0].object : null;
+    }
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target === pillEl) return;
+      dragStart = { x: e.clientX, y: e.clientY };
+      dragMoved = false;
+      dragStartTh = targetTh;
+      wrap.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (dragStart) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (!dragMoved && Math.hypot(dx, dy) > 6) {
+          dragMoved = true;
+          if (focused) stepBack();
+        }
+        if (dragMoved && !focused) {
+          const sens = smallMQ.matches ? 0.0042 : 0.0022;
+          const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+          targetTh = dragStartTh + delta * sens;
+        }
+        return;
+      }
+      if (focused && !listEl.classList.contains('is-open') && !pageEl.classList.contains('is-open')) {
+        const hit = hitAt(e.clientX, e.clientY);
+        if (hit && hit.userData.memberIdx === focused.memberIdx && Math.abs(shortestAngle(hit.userData.angle, focused.angle)) < 0.01) {
+          const rect = wrap.getBoundingClientRect();
+          pillEl.style.left = `${e.clientX - rect.left}px`;
+          pillEl.style.top = `${e.clientY - rect.top}px`;
+          pillEl.classList.add('is-visible');
+          wrap.classList.add('is-hover');
+        } else {
+          pillEl.classList.remove('is-visible');
+          wrap.classList.remove('is-hover');
+        }
+      } else {
+        const hit = hitAt(e.clientX, e.clientY);
+        wrap.classList.toggle('is-hover', Boolean(hit));
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragStart) return;
+      const wasDrag = dragMoved;
+      dragStart = null;
+      wrap.classList.remove('is-dragging');
+      if (wasDrag || e.target === pillEl) return;
+
+      const hit = hitAt(e.clientX, e.clientY);
+      if (hit) {
+        const item = hit.userData;
+        if (focused && item.memberIdx === focused.memberIdx && Math.abs(shortestAngle(item.angle, focused.angle)) < 0.01) {
+          openMemberPage(item.memberIdx);
+        } else {
+          startFocus(item);
+        }
+      } else if (focused) {
+        stepBack();
+      }
+    });
+
+    pillEl.addEventListener('click', () => {
+      if (focused) openMemberPage(focused.memberIdx);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (pageEl.classList.contains('is-open')) closeMemberPage();
+        else if (listEl.classList.contains('is-open')) closeList();
+        else if (focused) stepBack();
+      }
+    });
+
+    function resizeGallery() {
+      const w = wrap.clientWidth || window.innerWidth;
+      const h = wrap.clientHeight || window.innerHeight;
+      camera.fov = w >= h ? 56 : 70;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      walkD = getWalkOffset();
+    }
+    window.addEventListener('resize', resizeGallery);
+    resizeGallery();
+
+    let lastT = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+
+      if (glide) {
+        const rawT = glide.dur === 0 ? 1 : Math.min(1, (now - glide.start) / glide.dur);
+        const eTh = 1 - Math.pow(1 - rawT, 4);
+        const eYaw = 1 - Math.pow(1 - rawT, 2);
+        const eCub = 1 - Math.pow(1 - rawT, 3);
+        pose.th = glide.from.th + (glide.to.th - glide.from.th) * eTh;
+        pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * eYaw;
+        pose.r = glide.from.r + (glide.to.r - glide.from.r) * eCub;
+        pose.y = glide.from.y + (glide.to.y - glide.from.y) * eCub;
+        pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * eCub;
+        if (rawT >= 1) glide = null;
+      } else if (!focused) {
+        const wp = getWalkPose(targetTh);
+        const k = reducedMQ.matches ? 1 : 1 - Math.exp(-dt / 0.36);
+        pose.th += (wp.th - pose.th) * k;
+        pose.r += (wp.r - pose.r) * k;
+        pose.yaw += (wp.yaw - pose.yaw) * k;
+        pose.y += (wp.y - pose.y) * k;
+        pose.pitch += (wp.pitch - pose.pitch) * k;
+      }
+
+      applyCamera(pose);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
